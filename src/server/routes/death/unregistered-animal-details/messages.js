@@ -7,6 +7,7 @@ const MESSAGES = {
   // missing one, as the page only offers those.
   earTagNumber: {
     required: EAR_TAG_MESSAGE,
+    tooLong: 'Animal ear tag number must be 15 characters or fewer',
     notAvailable: EAR_TAG_MESSAGE,
     alreadyReported:
       'This animal ear tag number has already been added to this report'
@@ -27,6 +28,7 @@ const MESSAGES = {
   },
   breed: {
     required: BREED_MESSAGE,
+    tooLong: 'Breed must be 50 characters or fewer',
     unknown: BREED_MESSAGE
   }
 }

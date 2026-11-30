@@ -2,6 +2,7 @@ import { format } from 'date-fns'
 
 import { DATE_FORMAT, toUkDate } from '#server/common/helpers/calendar-date.js'
 import { backLinkPath, keepReturn } from '../check-return.js'
+import { echoed } from '../form-limits.js'
 import { animalOrNewPath } from '../paths.js'
 import { getMessage } from './messages.js'
 
@@ -51,7 +52,7 @@ export function buildViewModel({ request, values, earTagItems, errors = [] }) {
       request,
       animalOrNewPath(request.params, REGISTERED_DETAILS_PAGE)
     ),
-    values,
+    values: { ...values, earTagNumber: echoed(values.earTagNumber) },
     earTagItems,
     maxDateOfDeath: format(toUkDate(new Date()), DATE_FORMAT),
     errorList,

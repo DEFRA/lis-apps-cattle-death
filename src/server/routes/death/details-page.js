@@ -31,6 +31,8 @@ import { reportOf } from './report-key.js'
  * @property {(context: Options, animal: DraftDeath) => string[]} earTagItemsFrom
  *   - the ear tags to suggest
  * @property {(options: { request: Request, values: object, earTagItems: string[], errors?: object[] }) => object} buildViewModel
+ * @property {(answers: object) => object} [asHeld] - the answers as typed
+ *   made into the answers as they are held; as typed when not given
  */
 
 /**
@@ -89,7 +91,8 @@ export async function showDetails(details, request, h) {
  */
 export async function saveDetails(details, request, h) {
   const { cph, submissionId } = request.params
-  const values = trimAnswers(details.formValuesFrom(request.payload))
+  const typed = trimAnswers(details.formValuesFrom(request.payload))
+  const values = details.asHeld ? details.asHeld(typed) : typed
   const onPage = await animalOnPage(details, request)
 
   if (!onPage) {

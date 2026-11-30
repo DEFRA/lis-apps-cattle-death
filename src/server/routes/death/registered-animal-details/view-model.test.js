@@ -118,5 +118,44 @@ describe('registered animal details view model', () => {
         dateOfDeath: { text: 'Date of death needs to be in the past' }
       })
     })
+
+    test('it shows again an ear tag number that is too long, but not one far too long to show', () => {
+      // Arrange
+      const request = { params: NEW_ANIMAL, query: {} }
+      const tooLong = '9'.repeat(16)
+      const farTooLong = '9'.repeat(257)
+
+      // Act
+      const shown = buildViewModel({
+        request,
+        values: { ...values, earTagNumber: tooLong },
+        earTagItems: []
+      })
+      const notShown = buildViewModel({
+        request,
+        values: { ...values, earTagNumber: farTooLong },
+        earTagItems: []
+      })
+
+      // Assert
+      expect(shown.values).toEqual({ ...values, earTagNumber: tooLong })
+      expect(notShown.values).toEqual({ ...values, earTagNumber: '' })
+    })
+
+    test('it shows again an ear tag number of exactly 256 characters', () => {
+      // Arrange
+      const request = { params: NEW_ANIMAL, query: {} }
+      const longest = '9'.repeat(256)
+
+      // Act
+      const shown = buildViewModel({
+        request,
+        values: { ...values, earTagNumber: longest },
+        earTagItems: []
+      })
+
+      // Assert
+      expect(shown.values).toEqual({ ...values, earTagNumber: longest })
+    })
   })
 })

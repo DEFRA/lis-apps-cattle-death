@@ -3,22 +3,43 @@
  * before its birth was registered, given one of the holding's unused ear
  * tags. Every field rule lives here and runs before anything is saved.
  */
-import { breeds } from '@defra/lis-species-cattle'
+import {
+  breeds,
+  isTooLongBreed,
+  matchBreedCode,
+  plainEarTag
+} from '@defra/lis-species-cattle'
 import Joi from 'joi'
 
-import { plainEarTag } from '#server/common/helpers/ear-tag.js'
-import { answer, REQUIRED } from './answer.js'
+import { answer, earTagNumberAnswer, REQUIRED, TOO_LONG } from './answer.js'
 import { checkPastDate, parsedDate, pastDate } from './date-answer.js'
 
 /**
- * Each cattle breed as an item of the breed autocomplete: it shows
- * "Name (CODE)" and submits the code.
- * @type {{ value: string, text: string }[]}
+ * @template {{ breed: string }} T
+ * @param {T} answers - the unregistered animal's details as typed
+ * @returns {T} the answers as they are held: the breed as its code, however
+ *   it was typed. A breed that names none is left as typed.
  */
-export const breedOptions = Object.entries(breeds).map(([code, name]) => ({
-  value: code,
-  text: `${name} (${code})`
-}))
+export function asHeld(answers) {
+  const { breed } = answers
+
+  return { ...answers, breed: matchBreedCode(breed) ?? breed }
+}
+
+/**
+ * A Joi rule for the breed: one too long is refused for its length alone,
+ * and any other must be a breed's code.
+ * @param {string} value
+ * @param {Joi.CustomHelpers} helpers
+ * @returns {string | Joi.ErrorReport} the value, for a breed's code
+ */
+function knownBreed(value, helpers) {
+  if (isTooLongBreed(value)) {
+    return helpers.message(TOO_LONG)
+  }
+
+  return Object.hasOwn(breeds, value) ? value : helpers.message('unknown')
+}
 
 /**
  * @typedef {object} UnregisteredAnimalDetailsAnswers
@@ -80,11 +101,9 @@ function checkDateOfDeath(dateOfDeath, helpers) {
  * holding's unused ones, and the one it already has) and `reportedEarTags`.
  */
 export const unregisteredAnimalDetailsSchema = Joi.object({
-  earTagNumber: answer().custom(checkAvailableEarTag),
+  earTagNumber: earTagNumberAnswer(checkAvailableEarTag),
   dateOfBirth: pastDate(),
   dateOfDeath: answer().custom(checkDateOfDeath),
   sex: answer().valid('male', 'female').messages({ 'any.only': REQUIRED }),
-  breed: answer()
-    .valid(...Object.keys(breeds))
-    .messages({ 'any.only': 'unknown' })
+  breed: answer().custom(knownBreed)
 }).messages({ 'any.required': REQUIRED })

@@ -142,9 +142,10 @@ describe('death routes', () => {
     expect(accepted).toEqual([])
   })
 
-  test('every route that takes a form takes an answer too long to show again as not given', () => {
+  test('every route that takes a form takes an answer too long to show again as not given, but keeps whole an ear tag number or a breed', () => {
     // Arrange
     const tooLong = 'a'.repeat(MAX_ECHO_LENGTH + 1)
+    const whole = new Set(['earTagNumber', 'breed'])
     const forms = registeredRoutes().filter(
       ({ options }) => options.validate.payload
     )
@@ -161,7 +162,9 @@ describe('death routes', () => {
 
     // Assert
     expect(taken.length).toBeGreaterThan(0)
-    expect(taken).toEqual(taken.map(([field]) => [field, '']))
+    expect(taken).toEqual(
+      taken.map(([field]) => [field, whole.has(field) ? tooLong : ''])
+    )
   })
 
   test('every route that takes a form gives a missing field as blank, and drops one it does not know', () => {

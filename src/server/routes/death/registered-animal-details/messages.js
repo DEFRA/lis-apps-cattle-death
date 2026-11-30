@@ -2,6 +2,7 @@ const MESSAGES = {
   earTagNumber: {
     required:
       'Enter all or part of the animal ear tag number you are reporting',
+    tooLong: 'Animal ear tag number must be 15 characters or fewer',
     notOnHolding:
       'This animal does not appear to be registered to your holding. If you believe this is incorrect, contact BCMS',
     alreadyReported:

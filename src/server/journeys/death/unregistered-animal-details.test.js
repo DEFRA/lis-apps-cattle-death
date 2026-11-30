@@ -1,5 +1,5 @@
 import { deathReport } from './report.js'
-import { breedOptions } from './unregistered-animal-details.js'
+import { asHeld } from './unregistered-animal-details.js'
 
 const NOW = new Date('2026-11-05T10:00:00Z')
 const UNUSED = ['UK123456401560', 'UK123456401561']
@@ -38,15 +38,6 @@ describe('unregistered animal details rules', () => {
 
   afterEach(() => {
     vi.useRealTimers()
-  })
-
-  test('breedOptions shows each breed as its name and code, and submits the code', () => {
-    // Arrange
-    // Act
-    const [first] = breedOptions
-
-    // Assert
-    expect(first).toEqual({ value: 'AA', text: 'Aberdeen Angus (AA)' })
   })
 
   test.each([
@@ -177,5 +168,106 @@ describe('unregistered animal details rules', () => {
 
     // Assert
     expect(errors).toEqual([{ field: 'dateOfBirth', code: 'invalid' }])
+  })
+
+  test.each([
+    ['16 characters', '9'.repeat(16)],
+    ['16 characters typed with spaces', 'UK 123456 40156011'],
+    [
+      'over 30 characters as typed with spaces',
+      'U  K  1  2  3  4  5  6  4  0  1  5  6  0'
+    ]
+  ])(
+    'it refuses an ear tag number of %s for its length',
+    (_description, earTagNumber) => {
+      // Arrange
+      const answers = { ...validAnswers, earTagNumber }
+
+      // Act
+      const { errors } = validate(answers)
+
+      // Assert
+      expect(errors).toEqual([{ field: 'earTagNumber', code: 'tooLong' }])
+    }
+  )
+
+  test('it does not refuse an ear tag number of 15 characters for its length', () => {
+    // Arrange
+    const answers = { ...validAnswers, earTagNumber: '9'.repeat(15) }
+
+    // Act
+    const { errors } = validate(answers)
+
+    // Assert
+    expect(errors).toEqual([{ field: 'earTagNumber', code: 'notAvailable' }])
+  })
+
+  test('it refuses an ear tag number that is too long for its length, before asking whether it is in the report or available', () => {
+    // Arrange
+    const earTagNumber = 'UK12345640156011'
+    const answers = { ...validAnswers, earTagNumber }
+
+    // Act
+    const { errors } = validate(answers, { isRegistered: 'no' }, [earTagNumber])
+
+    // Assert
+    expect(errors).toEqual([{ field: 'earTagNumber', code: 'tooLong' }])
+  })
+
+  test('it refuses a breed that is too long for its length, before asking whether it is a breed', () => {
+    // Arrange
+    const answers = { ...validAnswers, breed: 'a'.repeat(51) }
+
+    // Act
+    const { errors } = validate(answers)
+
+    // Assert
+    expect(errors).toEqual([{ field: 'breed', code: 'tooLong' }])
+  })
+
+  test('it does not refuse a breed of 50 characters for its length', () => {
+    // Arrange
+    const answers = { ...validAnswers, breed: 'a'.repeat(50) }
+
+    // Act
+    const { errors } = validate(answers)
+
+    // Assert
+    expect(errors).toEqual([{ field: 'breed', code: 'unknown' }])
+  })
+
+  test('it does not count the spaces a breed is typed with towards its length', () => {
+    // Arrange
+    const answers = { ...validAnswers, breed: `Not${' '.repeat(60)}a breed` }
+
+    // Act
+    const { errors } = validate(answers)
+
+    // Assert
+    expect(errors).toEqual([{ field: 'breed', code: 'unknown' }])
+  })
+})
+
+describe('asHeld()', () => {
+  test('it gives the breed as its code', () => {
+    // Arrange
+    const answers = { ...validAnswers, breed: 'Aberdeen Angus (AA)' }
+
+    // Act
+    const result = asHeld(answers)
+
+    // Assert
+    expect(result).toEqual(validAnswers)
+  })
+
+  test('it leaves as typed a breed that names none', () => {
+    // Arrange
+    const answers = { ...validAnswers, breed: 'b'.repeat(51) }
+
+    // Act
+    const result = asHeld(answers)
+
+    // Assert
+    expect(result).toEqual(answers)
   })
 })

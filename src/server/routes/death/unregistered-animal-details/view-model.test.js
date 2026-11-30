@@ -1,4 +1,4 @@
-import { breedOptions } from '#server/journeys/death/unregistered-animal-details.js'
+import { breedOptions } from '@defra/lis-species-cattle'
 import { buildViewModel, formValuesFrom } from './view-model.js'
 
 const REPORT_PATH = '/holdings/10/081/1234/cattle/death/7ZK-M3Q-A9D'
@@ -54,9 +54,9 @@ describe('unregistered animal details view model', () => {
         heading: 'Animal details',
         backLinkHref: `${REPORT_PATH}/animals/is-registered`,
         formAction: `${REPORT_PATH}/animals/unregistered-animal-details`,
-        values,
+        values: { ...values, breed: 'Aberdeen Angus (AA)' },
         earTagItems: ['UK1'],
-        breedItems: breedOptions,
+        breedItems: breedOptions.map(({ text }) => text),
         maxDate: '5/11/2026',
         errorList: [],
         fieldErrors: {}
@@ -95,6 +95,76 @@ describe('unregistered animal details view model', () => {
       expect(model.fieldErrors).toEqual({
         sex: { text: 'Select if the animal is male or female' }
       })
+    })
+
+    test('it shows a breed that is not a code as it was typed', () => {
+      // Arrange
+      const request = { params: NEW_ANIMAL, query: {} }
+
+      // Act
+      const model = buildViewModel({
+        request,
+        values: { ...values, breed: 'Not a breed' },
+        earTagItems: []
+      })
+
+      // Assert
+      expect(model.values.breed).toBe('Not a breed')
+    })
+
+    test('it shows again an ear tag number or breed that is too long, but not one far too long to show', () => {
+      // Arrange
+      const request = { params: NEW_ANIMAL, query: {} }
+      const tooLong = {
+        ...values,
+        earTagNumber: '9'.repeat(16),
+        breed: 'b'.repeat(51)
+      }
+      const farTooLong = {
+        ...values,
+        earTagNumber: '9'.repeat(257),
+        breed: 'b'.repeat(257)
+      }
+
+      // Act
+      const shown = buildViewModel({
+        request,
+        values: tooLong,
+        earTagItems: []
+      })
+      const notShown = buildViewModel({
+        request,
+        values: farTooLong,
+        earTagItems: []
+      })
+
+      // Assert
+      expect(shown.values).toEqual(tooLong)
+      expect(notShown.values).toEqual({
+        ...values,
+        earTagNumber: '',
+        breed: ''
+      })
+    })
+
+    test('it shows again an ear tag number and a breed of exactly 256 characters', () => {
+      // Arrange
+      const request = { params: NEW_ANIMAL, query: {} }
+      const longest = {
+        ...values,
+        earTagNumber: '9'.repeat(256),
+        breed: 'b'.repeat(256)
+      }
+
+      // Act
+      const shown = buildViewModel({
+        request,
+        values: longest,
+        earTagItems: []
+      })
+
+      // Assert
+      expect(shown.values).toEqual(longest)
     })
   })
 })

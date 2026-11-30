@@ -1,10 +1,10 @@
 import { formatEarTag } from '@defra/lis-infra-ui-services/nunjucks/filters'
+import { breedListText } from '@defra/lis-species-cattle'
 import { format, parse } from 'date-fns'
 
 import { DATE_FORMAT } from '#server/common/helpers/calendar-date.js'
 import { deathReport } from '#server/journeys/death/report.js'
 import { UNREGISTERED } from '#server/journeys/death/is-registered.js'
-import { breedOptions } from '#server/journeys/death/unregistered-animal-details.js'
 import { CHECK_PAGE, withReturnToCheck } from '../check-return.js'
 import { animalPagePath } from '../paths.js'
 
@@ -22,14 +22,6 @@ const SEX_TEXT = { male: 'Male', female: 'Female' }
  */
 function formatDate(date) {
   return format(parse(date, DATE_FORMAT, new Date()), SHOWN_DATE_FORMAT)
-}
-
-/**
- * @param {string} code - the breed code, as saved
- * @returns {string} the breed as its autocomplete shows it
- */
-function breedText(code) {
-  return breedOptions.find(({ value }) => value === code)?.text ?? code
 }
 
 /**
@@ -94,7 +86,7 @@ function summaryRows(death, changeHref) {
     ...(isUnregistered
       ? [
           detail('Sex', SEX_TEXT[death.sex], 'sex', 'sex'),
-          detail('Breed', breedText(death.breed), 'breed', 'breed')
+          detail('Breed', breedListText(death.breed), 'breed', 'breed')
         ]
       : [])
   ]

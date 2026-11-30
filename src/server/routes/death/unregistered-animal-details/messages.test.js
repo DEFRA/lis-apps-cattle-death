@@ -12,6 +12,11 @@ describe('getMessage()', () => {
     ],
     [
       'earTagNumber',
+      'tooLong',
+      'Animal ear tag number must be 15 characters or fewer'
+    ],
+    [
+      'earTagNumber',
       'notAvailable',
       'Enter the animal ear tag number you are reporting'
     ],
@@ -41,6 +46,7 @@ describe('getMessage()', () => {
     ],
     ['sex', 'required', 'Select if the animal is male or female'],
     ['breed', 'required', BREED],
+    ['breed', 'tooLong', 'Breed must be 50 characters or fewer'],
     ['breed', 'unknown', BREED]
   ])('gives the text for %s %s', (field, code, expected) => {
     // Arrange
