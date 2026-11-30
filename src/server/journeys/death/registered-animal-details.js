@@ -6,7 +6,7 @@
 import Joi from 'joi'
 
 import { plainEarTag } from '#server/common/helpers/ear-tag.js'
-import { answer, REQUIRED } from './answer.js'
+import { earTagNumberAnswer, REQUIRED } from './answer.js'
 import { pastDate } from './date-answer.js'
 
 /** @import { HoldingAnimal } from '#server/services/be4fe/data.js' */
@@ -50,6 +50,6 @@ function checkRegisteredAnimal(earTagNumber, helpers) {
  * context, `holdingCattle` and `reportedEarTags`.
  */
 export const registeredAnimalDetailsSchema = Joi.object({
-  earTagNumber: answer().custom(checkRegisteredAnimal),
+  earTagNumber: earTagNumberAnswer(checkRegisteredAnimal),
   dateOfDeath: pastDate()
 }).messages({ 'any.required': REQUIRED })

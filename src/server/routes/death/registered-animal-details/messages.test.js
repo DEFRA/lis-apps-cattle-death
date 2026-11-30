@@ -9,6 +9,11 @@ describe('getMessage()', () => {
     ],
     [
       'earTagNumber',
+      'tooLong',
+      'Animal ear tag number must be 15 characters or fewer'
+    ],
+    [
+      'earTagNumber',
       'notOnHolding',
       'This animal does not appear to be registered to your holding. If you believe this is incorrect, contact BCMS'
     ],

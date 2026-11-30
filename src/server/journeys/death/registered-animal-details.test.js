@@ -79,6 +79,64 @@ describe('registered animal details rules', () => {
     }
   )
 
+  test.each([
+    ['16 characters', '9'.repeat(16)],
+    ['16 characters typed with spaces', 'UK 123456 30155011'],
+    [
+      'over 30 characters as typed with spaces',
+      'U  K  1  2  3  4  5  6  3  0  1  5  5  0'
+    ]
+  ])(
+    'it refuses an ear tag number of %s for its length',
+    (_description, earTagNumber) => {
+      // Arrange
+      const answers = { ...validAnswers, earTagNumber }
+
+      // Act
+      const { errors } = validate(answers)
+
+      // Assert
+      expect(errors).toEqual([{ field: 'earTagNumber', code: 'tooLong' }])
+    }
+  )
+
+  test('it does not refuse an ear tag number of 15 characters for its length', () => {
+    // Arrange
+    const answers = { ...validAnswers, earTagNumber: '9'.repeat(15) }
+
+    // Act
+    const { errors } = validate(answers)
+
+    // Assert
+    expect(errors).toEqual([{ field: 'earTagNumber', code: 'notOnHolding' }])
+  })
+
+  test('it takes an ear tag number of the holding typed with a space after each character', () => {
+    // Arrange
+    const answers = {
+      ...validAnswers,
+      earTagNumber: 'U K 1 2 3 4 5 6 3 0 1 5 5 0'
+    }
+
+    // Act
+    const { errors } = validate(answers)
+
+    // Assert
+    expect(errors).toEqual([])
+  })
+
+  test('it refuses an ear tag number that is too long for its length, before asking whether it is in the report or on the holding', () => {
+    // Arrange
+    const earTagNumber = 'UK12345630155011'
+    const answers = { ...validAnswers, earTagNumber }
+
+    // Act
+    const { errors } = validate(answers, [earTagNumber])
+
+    // Assert
+    expect(errors).toEqual([{ field: 'earTagNumber', code: 'tooLong' }])
+  })
+
   test('it asks for both answers when neither is given', () => {
     // Arrange
     const answers = { earTagNumber: ' ', dateOfDeath: '' }
