@@ -89,8 +89,8 @@ const animalParams = {
 // for it and nothing is looked up by it
 const formField = Joi.string().allow('').default('').custom(echoed)
 
-// An ear tag number is kept whole, so its page can say it is too long
-// rather than take it as not given
+// An ear tag number, or a breed, is kept whole, so its page can say it is
+// too long rather than take it as not given
 const wholeFormField = Joi.string().allow('').default('')
 
 const isRegisteredPayload = Joi.object({
@@ -107,11 +107,11 @@ const tagListPayload = Joi.object({
 }).options({ stripUnknown: true })
 
 const unregisteredDetailsPayload = Joi.object({
-  earTagNumber: formField,
+  earTagNumber: wholeFormField,
   dateOfBirth: formField,
   dateOfDeath: formField,
   sex: formField,
-  breed: formField
+  breed: wholeFormField
 }).options({ stripUnknown: true })
 
 // Every page of a report but its confirmation closes once it is sent

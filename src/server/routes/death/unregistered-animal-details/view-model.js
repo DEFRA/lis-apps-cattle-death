@@ -2,9 +2,13 @@ import { format } from 'date-fns'
 
 import { DATE_FORMAT, toUkDate } from '#server/common/helpers/calendar-date.js'
 import { backLinkPath, keepReturn } from '../check-return.js'
+import { echoed } from '../form-limits.js'
 import { animalOrNewPath } from '../paths.js'
 import { getMessage } from './messages.js'
-import { breedOptions } from '#server/journeys/death/unregistered-animal-details.js'
+import {
+  breedOptions,
+  breedText
+} from '#server/journeys/death/unregistered-animal-details.js'
 
 /** @import { UnregisteredAnimalDetailsAnswers } from '#server/journeys/death/unregistered-animal-details.js' */
 
@@ -52,9 +56,15 @@ export function buildViewModel({ request, values, earTagItems, errors = [] }) {
       request,
       animalOrNewPath(request.params, UNREGISTERED_DETAILS_PAGE)
     ),
-    values,
+    values: {
+      ...values,
+      earTagNumber: echoed(values.earTagNumber),
+      breed: breedText(echoed(values.breed))
+    },
     earTagItems,
-    breedItems: breedOptions,
+    // The breed list as text, so that a breed typed some other way reaches
+    // the server as typed
+    breedItems: breedOptions.map(({ text }) => text),
     maxDate: format(toUkDate(new Date()), DATE_FORMAT),
     errorList,
     fieldErrors

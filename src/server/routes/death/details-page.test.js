@@ -146,6 +146,41 @@ describe('animal details page', () => {
       expect(result).toBe('redirected')
     })
 
+    test('it judges and saves the answers as the page holds them, when it has a way of holding them', async () => {
+      // Arrange
+      const { h } = toolkit()
+      mocks.saveAnimal.mockResolvedValueOnce({ animalId: 'UK123456301551' })
+      const details = {
+        ...registeredDetails(),
+        asHeld: vi.fn().mockReturnValueOnce({
+          earTagNumber: 'UK123456301551',
+          dateOfDeath: TODAY
+        })
+      }
+      const request = requestFor({
+        earTagNumber: ' as typed ',
+        dateOfDeath: TODAY
+      })
+
+      // Act
+      await saveDetails(details, request, h)
+
+      // Assert
+      expect(details.asHeld).toHaveBeenCalledWith({
+        earTagNumber: 'as typed',
+        dateOfDeath: TODAY
+      })
+      expect(mocks.saveAnimal).toHaveBeenCalledWith({
+        ...NEW_ANIMAL,
+        animalId: undefined,
+        values: {
+          isRegistered: 'yes',
+          earTagNumber: 'UK123456301551',
+          dateOfDeath: TODAY
+        }
+      })
+    })
+
     test('it shows the page again, as a bad request, with what is wrong', async () => {
       // Arrange
       const { h, response } = toolkit()

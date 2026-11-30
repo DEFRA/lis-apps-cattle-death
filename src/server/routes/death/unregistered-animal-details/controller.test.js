@@ -102,7 +102,7 @@ describe('unregisteredAnimalDetailsController', () => {
             dateOfBirth: '1/10/2026',
             dateOfDeath: '1/11/2026',
             sex: 'female',
-            breed: 'AA'
+            breed: 'Aberdeen Angus (AA)'
           },
           earTagItems: ['UK123456401560', 'UK123456401561', 'UK123456401562']
         })
@@ -205,6 +205,58 @@ describe('unregisteredAnimalDetailsController', () => {
       expect(h.redirect).toHaveBeenCalledWith(
         `${REPORT_PATH}/animals/UK123456401560/check-animal-details`
       )
+    })
+
+    test("it saves a breed typed by its name, in any case and with X for Cross, as the breed's code", async () => {
+      // Arrange
+      const { h } = toolkit()
+      const request = requestFor(NEW_ANIMAL, {
+        payload: { ...validAnswers, breed: 'aberdeen angus x' }
+      })
+
+      // Act
+      await unregisteredAnimalDetailsSubmitController.handler(request, h)
+
+      // Assert
+      expect(mocks.saveAnimal).toHaveBeenCalledWith({
+        ...KEY,
+        animalId: undefined,
+        values: { isRegistered: 'no', ...validAnswers, breed: 'AAX' }
+      })
+    })
+
+    test('it refuses, as a bad request, an ear tag number and a breed that are too long, for their length', async () => {
+      // Arrange
+      const { h, response } = toolkit()
+      const request = requestFor(NEW_ANIMAL, {
+        payload: {
+          ...validAnswers,
+          earTagNumber: '9'.repeat(16),
+          breed: 'b'.repeat(51)
+        }
+      })
+
+      // Act
+      await unregisteredAnimalDetailsSubmitController.handler(request, h)
+
+      // Assert
+      expect(h.view).toHaveBeenCalledWith(
+        TEMPLATE,
+        expect.objectContaining({
+          errorList: [
+            {
+              text: 'Animal ear tag number must be 15 characters or fewer',
+              href: '#earTagNumber'
+            },
+            {
+              text: 'Breed must be 50 characters or fewer',
+              href: '#breed'
+            }
+          ]
+        })
+      )
+      expect(response.code).toHaveBeenCalledWith(400)
+      expect(mocks.saveAnimal).not.toHaveBeenCalled()
     })
 
     test('it refuses, as a bad request, a tag that is not one of the unused ones', async () => {
