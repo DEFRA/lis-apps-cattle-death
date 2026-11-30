@@ -1,4 +1,4 @@
-import { breedOptions } from '#server/journeys/death/unregistered-animal-details.js'
+import { breedOptions } from '@defra/lis-species-cattle'
 import { buildViewModel, formValuesFrom } from './view-model.js'
 
 const REPORT_PATH = '/holdings/10/081/1234/cattle/death/7ZK-M3Q-A9D'

@@ -1,4 +1,4 @@
-import { plainEarTag } from '#server/common/helpers/ear-tag.js'
+import { plainEarTag } from '@defra/lis-species-cattle'
 import * as animalClient from '#server/services/be4fe/animal.js'
 import * as submissionClient from '#server/services/be4fe/submission.js'
 import { deathReport } from '#server/journeys/death/report.js'

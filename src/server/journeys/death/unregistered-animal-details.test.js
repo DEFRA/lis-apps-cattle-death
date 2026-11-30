@@ -1,10 +1,5 @@
 import { deathReport } from './report.js'
-import {
-  asHeld,
-  breedCode,
-  breedOptions,
-  breedText
-} from './unregistered-animal-details.js'
+import { asHeld } from './unregistered-animal-details.js'
 
 const NOW = new Date('2026-11-05T10:00:00Z')
 const UNUSED = ['UK123456401560', 'UK123456401561']
@@ -43,15 +38,6 @@ describe('unregistered animal details rules', () => {
 
   afterEach(() => {
     vi.useRealTimers()
-  })
-
-  test('breedOptions shows each breed as its name and code, and submits the code', () => {
-    // Arrange
-    // Act
-    const [first] = breedOptions
-
-    // Assert
-    expect(first).toEqual({ value: 'AA', text: 'Aberdeen Angus (AA)' })
   })
 
   test.each([
@@ -259,68 +245,6 @@ describe('unregistered animal details rules', () => {
 
     // Assert
     expect(errors).toEqual([{ field: 'breed', code: 'unknown' }])
-  })
-})
-
-describe('breedCode()', () => {
-  test.each([
-    ['its code', 'AA', 'AA'],
-    ['its code in lower case', 'aa', 'AA'],
-    ['its name', 'Aberdeen Angus', 'AA'],
-    ['its name in any case and spacing', '  aberdeen   ANGUS ', 'AA'],
-    [
-      'its name and code, as the breed list shows it',
-      'Aberdeen Angus (AA)',
-      'AA'
-    ],
-    ['a cross by its name', 'Aberdeen Angus Cross', 'AAX'],
-    ['a cross with X for Cross', 'Aberdeen Angus X', 'AAX'],
-    ['a cross with a lower case x', 'aberdeen angus x', 'AAX'],
-    ['a name typed with a straight apostrophe', "Blonde D'Aquitaine", 'BA'],
-    ['a name typed with a curly apostrophe', 'Blonde D’Aquitaine', 'BA'],
-    ['a name typed with an opening quote mark', 'Blonde D‘Aquitaine', 'BA'],
-    [
-      'a cross with X for Cross before its code',
-      'Aberdeen Angus X (AAX)',
-      'AAX'
-    ],
-    ['its name and code with no space between', 'Aberdeen Angus(AA)', 'AA']
-  ])(
-    'it gives the code of a breed typed as %s',
-    (_description, typed, code) => {
-      // Arrange
-      // Act
-      const result = breedCode(typed)
-
-      // Assert
-      expect(result).toBe(code)
-    }
-  )
-
-  test.each(['', 'Not a breed', 'Aberdeen', 'X'])(
-    'it gives no code for %j, which names no breed',
-    (typed) => {
-      // Arrange
-      // Act
-      const result = breedCode(typed)
-
-      // Assert
-      expect(result).toBeUndefined()
-    }
-  )
-})
-
-describe('breedText()', () => {
-  test.each([
-    ["a breed's code", 'AA', 'Aberdeen Angus (AA)'],
-    ['what was typed for no breed', 'Not a breed', 'Not a breed']
-  ])('it shows %s', (_description, breed, text) => {
-    // Arrange
-    // Act
-    const result = breedText(breed)
-
-    // Assert
-    expect(result).toBe(text)
   })
 })
 

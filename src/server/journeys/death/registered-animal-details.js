@@ -5,7 +5,7 @@
  */
 import Joi from 'joi'
 
-import { plainEarTag } from '#server/common/helpers/ear-tag.js'
+import { plainEarTag } from '@defra/lis-species-cattle'
 import { earTagNumberAnswer, REQUIRED } from './answer.js'
 import { pastDate } from './date-answer.js'
 

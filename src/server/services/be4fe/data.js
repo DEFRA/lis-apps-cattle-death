@@ -1,4 +1,4 @@
-import { plainEarTag } from '#server/common/helpers/ear-tag.js'
+import { plainEarTag } from '@defra/lis-species-cattle'
 import {
   be4fe,
   earTagsPath,
