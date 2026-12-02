@@ -14,7 +14,7 @@ const validAnswers = {
 const validItems = [
   { key: 'isRegistered', value: 'yes', type: 'STRING' },
   { key: 'earTagNumber', value: 'UK123456301550', type: 'STRING' },
-  { key: 'dateOfDeath', value: '2026-11-01', type: 'DATE' }
+  { key: 'dateOfDeath', value: '2026-11-01', type: 'DATEONLY' }
 ]
 
 const KEY = {
@@ -80,7 +80,7 @@ describe('CattleDeathBe4FeAnimalClient', () => {
       vi.mocked(submissions.getAnimal).mockResolvedValueOnce({
         animalId: 'UK123456301550',
         status: 'COMPLETE',
-        data: [{ key: 'dateOfDeath', value: 'last week', type: 'DATE' }]
+        data: [{ key: 'dateOfDeath', value: 'last week', type: 'DATEONLY' }]
       })
 
       // Act
@@ -95,7 +95,7 @@ describe('CattleDeathBe4FeAnimalClient', () => {
       vi.mocked(submissions.getAnimal).mockResolvedValueOnce({
         animalId: 'UK123456301550',
         status: 'COMPLETE',
-        data: [{ key: 'dateOfDeath', value: null, type: 'DATE' }]
+        data: [{ key: 'dateOfDeath', value: null, type: 'DATEONLY' }]
       })
 
       // Act
@@ -228,7 +228,7 @@ describe('CattleDeathBe4FeAnimalClient', () => {
         expect.objectContaining({
           data: [
             { key: 'earTagNumber', value: 'UK123456301550', type: 'STRING' },
-            { key: 'dateOfDeath', value: '2028-02-29', type: 'DATE' }
+            { key: 'dateOfDeath', value: '2028-02-29', type: 'DATEONLY' }
           ]
         })
       )
@@ -265,7 +265,7 @@ describe('CattleDeathBe4FeAnimalClient', () => {
         expect.objectContaining({
           data: [
             { key: 'earTagNumber', value: 'UK123456301550', type: 'STRING' },
-            { key: 'dateOfBirth', value: null, type: 'DATE' }
+            { key: 'dateOfBirth', value: null, type: 'DATEONLY' }
           ]
         })
       )
