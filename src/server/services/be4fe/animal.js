@@ -36,13 +36,13 @@ import { submissions } from '#server/services/be4fe/client.js'
  * @typedef {object} DataItem - one of an animal's answers, as the BE4FE holds it
  * @property {string} key - the answer's name: the DraftDeath property
  * @property {string | null} value
- * @property {string} type - STRING or DATE
+ * @property {string} type - STRING or DATEONLY
  */
 
 // An animal is only saved once its details are given in full
 const COMPLETE_STATUS = 'COMPLETE'
 const STRING_TYPE = 'STRING'
-const DATE_TYPE = 'DATE'
+const DATE_TYPE = 'DATEONLY'
 // The answers the BE4FE holds as other than text; every other one is text
 const ANSWER_TYPES = new Map([
   ['dateOfBirth', DATE_TYPE],
