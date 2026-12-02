@@ -104,6 +104,55 @@ describe('isRegisteredController', () => {
       )
     })
 
+    test("it shows a new animal's answer come back to from its details page", async () => {
+      // Arrange
+      const { h } = toolkit()
+      const request = requestFor(NEW_ANIMAL, { query: { isRegistered: 'no' } })
+
+      // Act
+      await isRegisteredController.handler(request, h)
+
+      // Assert
+      expect(h.view).toHaveBeenCalledWith(
+        TEMPLATE,
+        expect.objectContaining({ values: { isRegistered: 'no' } })
+      )
+    })
+
+    test('it shows the answer come back to over the one a saved animal has', async () => {
+      // Arrange
+      const { h } = toolkit()
+      const request = requestFor(SAVED_ANIMAL, {
+        query: { isRegistered: 'no' }
+      })
+
+      // Act
+      await isRegisteredController.handler(request, h)
+
+      // Assert
+      expect(h.view).toHaveBeenCalledWith(
+        TEMPLATE,
+        expect.objectContaining({ values: { isRegistered: 'no' } })
+      )
+    })
+
+    test('it ignores an answer in the query that is neither yes nor no', async () => {
+      // Arrange
+      const { h } = toolkit()
+      const request = requestFor(SAVED_ANIMAL, {
+        query: { isRegistered: 'maybe' }
+      })
+
+      // Act
+      await isRegisteredController.handler(request, h)
+
+      // Assert
+      expect(h.view).toHaveBeenCalledWith(
+        TEMPLATE,
+        expect.objectContaining({ values: { isRegistered: 'yes' } })
+      )
+    })
+
     test('it goes back to the list of animals for a new animal in a report with some', async () => {
       // Arrange
       const { h } = toolkit()

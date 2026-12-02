@@ -46,7 +46,7 @@ describe('registered animal details view model', () => {
       expect(model).toEqual({
         pageTitle: 'Animal details',
         heading: 'Animal details',
-        backLinkHref: `${REPORT_PATH}/animals/is-registered`,
+        backLinkHref: `${REPORT_PATH}/animals/is-registered?isRegistered=yes`,
         formAction: `${REPORT_PATH}/animals/registered-animal-details`,
         values,
         earTagItems: ['UK123456301550'],
@@ -68,7 +68,7 @@ describe('registered animal details view model', () => {
         `${REPORT_PATH}/animals/UK123456301550/registered-animal-details`
       )
       expect(model.backLinkHref).toBe(
-        `${REPORT_PATH}/animals/UK123456301550/is-registered`
+        `${REPORT_PATH}/animals/UK123456301550/is-registered?isRegistered=yes`
       )
     })
 
