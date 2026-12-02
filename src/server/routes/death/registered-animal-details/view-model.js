@@ -1,9 +1,10 @@
 import { format } from 'date-fns'
 
 import { DATE_FORMAT, toUkDate } from '#server/common/helpers/calendar-date.js'
+import { REGISTERED } from '#server/journeys/death/is-registered.js'
 import { backLinkPath, keepReturn } from '../check-return.js'
 import { echoed } from '../form-limits.js'
-import { animalOrNewPath } from '../paths.js'
+import { animalOrNewPath, isRegisteredPath } from '../paths.js'
 import { getMessage } from './messages.js'
 
 /** @import { RegisteredAnimalDetailsAnswers } from '#server/journeys/death/registered-animal-details.js' */
@@ -46,7 +47,7 @@ export function buildViewModel({ request, values, earTagItems, errors = [] }) {
     heading: PAGE_TITLE,
     backLinkHref: backLinkPath(
       request,
-      animalOrNewPath(request.params, 'is-registered')
+      isRegisteredPath(request.params, REGISTERED)
     ),
     formAction: keepReturn(
       request,

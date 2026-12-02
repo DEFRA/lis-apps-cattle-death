@@ -1,6 +1,10 @@
 import { statusCodes } from '@defra/lis-infra-ui-services/status-codes'
 import { trimAnswers } from '@defra/lis-infra-ui-services/journey'
 
+import {
+  REGISTERED,
+  UNREGISTERED
+} from '#server/journeys/death/is-registered.js'
 import { deathReport } from '#server/journeys/death/report.js'
 import { animalsBeforeNew, answersOf, isFull } from '../animal-answers.js'
 import { CHECK_PAGE, isReturningToCheck, keepReturn } from '../check-return.js'
@@ -47,6 +51,22 @@ function pathAfterAnswer(request, death, answered) {
   )
 }
 
+/**
+ * The Back link of a details page carries the answer that led to it, which
+ * is not saved until the details are.
+ * @param {Request} request
+ * @param {DraftDeath} death - the animal as saved
+ * @returns {string | undefined} the answer to show: the one come back from,
+ *   otherwise the saved one
+ */
+function answerToShow(request, death) {
+  const cameBackFrom = request.query?.isRegistered
+
+  return [REGISTERED, UNREGISTERED].includes(cameBackFrom)
+    ? cameBackFrom
+    : death.isRegistered
+}
+
 export const isRegisteredController = {
   /**
    * Handles the request and returns the response.
@@ -70,7 +90,9 @@ export const isRegisteredController = {
       TEMPLATE,
       buildViewModel({
         request,
-        values: formValuesFrom(death),
+        values: formValuesFrom({
+          isRegistered: answerToShow(request, death)
+        }),
         isFirstAnimal: animalsBefore === 0
       })
     )

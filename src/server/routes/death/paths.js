@@ -72,3 +72,15 @@ export function animalOrNewPath({ cph, submissionId, animalId }, page) {
     ? animalPagePath(cph, submissionId, animalId, page)
     : newAnimalPath(cph, submissionId, page)
 }
+
+/**
+ * A new animal's answer is saved with its details, so going back from a
+ * details page carries the answer that led to it.
+ * @param {{ cph: string, submissionId: string, animalId?: string }} params
+ * @param {'yes' | 'no'} isRegistered - the answer the details page is for
+ * @returns {string} the path of the animal's is-registered page, showing
+ *   that answer
+ */
+export function isRegisteredPath(params, isRegistered) {
+  return `${animalOrNewPath(params, 'is-registered')}?isRegistered=${isRegistered}`
+}

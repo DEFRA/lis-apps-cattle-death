@@ -52,7 +52,7 @@ describe('unregistered animal details view model', () => {
       expect(model).toEqual({
         pageTitle: 'Animal details',
         heading: 'Animal details',
-        backLinkHref: `${REPORT_PATH}/animals/is-registered`,
+        backLinkHref: `${REPORT_PATH}/animals/is-registered?isRegistered=no`,
         formAction: `${REPORT_PATH}/animals/unregistered-animal-details`,
         values: { ...values, breed: 'Aberdeen Angus (AA)' },
         earTagItems: ['UK1'],

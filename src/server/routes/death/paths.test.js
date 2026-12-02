@@ -3,6 +3,7 @@ import {
   animalPagePath,
   deathPath,
   holdingHomePath,
+  isRegisteredPath,
   newAnimalPath,
   submissionPagePath,
   submissionPath
@@ -78,4 +79,35 @@ describe('animalOrNewPath()', () => {
     // Assert
     expect(result).toBe(expected)
   })
+})
+
+describe('isRegisteredPath()', () => {
+  test.each([
+    [
+      'an animal the report has',
+      'UK123456301550',
+      '/holdings/10/081/1234/cattle/death/7ZK-M3Q-A9D/animals/UK123456301550/is-registered?isRegistered=no'
+    ],
+    [
+      'a new animal',
+      undefined,
+      '/holdings/10/081/1234/cattle/death/7ZK-M3Q-A9D/animals/is-registered?isRegistered=no'
+    ]
+  ])(
+    'gives the is-registered page of %s, with the answer',
+    (_description, animalId, expected) => {
+      // Arrange
+      const params = {
+        cph: '10/081/1234',
+        submissionId: '7ZK-M3Q-A9D',
+        animalId
+      }
+
+      // Act
+      const result = isRegisteredPath(params, 'no')
+
+      // Assert
+      expect(result).toBe(expected)
+    }
+  )
 })
