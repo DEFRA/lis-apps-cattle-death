@@ -1,5 +1,6 @@
 import Boom from '@hapi/boom'
 import Joi from 'joi'
+import { withErrorContext } from '@defra/lis-infra-ui-services/errors'
 
 import { DEATH_ROUTE } from './paths.js'
 import { echoed } from './form-limits.js'
@@ -275,7 +276,9 @@ export const death = {
      * @param {Server} server - the Hapi server
      */
     register(server) {
-      server.route(routes)
+      // A failure on any of them, a failed send included, names what is
+      // unavailable
+      server.route(withErrorContext('Death reports', routes))
     }
   }
 }
