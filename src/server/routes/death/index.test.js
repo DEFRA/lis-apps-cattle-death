@@ -1,3 +1,5 @@
+import { ERROR_CONTEXT_PLUGIN_NAME } from '@defra/lis-infra-ui-services/errors'
+
 import { death } from './index.js'
 import { demandDeathAccess } from './holding-access.js'
 import { demandUnsentReport } from './sent-report.js'
@@ -69,6 +71,23 @@ describe('death routes', () => {
           ? [demandDeathAccess, demandUnsentReport]
           : [demandDeathAccess]
       ])
+    )
+  })
+
+  test('every death route declares the Death reports context', () => {
+    // Arrange
+    const routes = registeredRoutes()
+
+    // Act
+    const contexts = routes.map(({ method, path, options }) => [
+      `${method} ${path}`,
+      options.plugins?.[ERROR_CONTEXT_PLUGIN_NAME]?.context
+    ])
+
+    // Assert
+    expect(routes.length).toBeGreaterThan(0)
+    expect(contexts).toEqual(
+      routes.map(({ method, path }) => [`${method} ${path}`, 'Death reports'])
     )
   })
 
