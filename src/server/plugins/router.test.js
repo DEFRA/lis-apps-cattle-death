@@ -26,9 +26,17 @@ describe('#router', () => {
     expect(createSpokeAuth).toHaveBeenCalledWith(
       expect.objectContaining({
         spokeId: 'cattle-death',
-        moduleAccess: expect.objectContaining({ app: 'death' })
+        permission: 'lis-perm-cattle-death-read'
       })
     )
+    expect(Object.keys(createSpokeAuth.mock.calls[0][0]).sort()).toEqual([
+      'audience',
+      'hubOrigins',
+      'permission',
+      'port',
+      'secret',
+      'spokeId'
+    ])
     expect(server.register).toHaveBeenNthCalledWith(1, [inert, spokeAuthPlugin])
     expect(server.register.mock.calls[1][0]).toHaveLength(2)
   })
