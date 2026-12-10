@@ -1,7 +1,7 @@
 import { backLinkPath, keepReturn } from '../check-return.js'
 import {
   animalPagePath,
-  holdingHomePath,
+  holdingOverviewPath,
   newAnimalPath,
   submissionPath
 } from '../paths.js'
@@ -51,7 +51,9 @@ export function buildViewModel({
     // other is reached from the list of animals.
     backLinkHref: backLinkPath(
       request,
-      isFirstAnimal ? holdingHomePath(cph) : submissionPath(cph, submissionId)
+      isFirstAnimal
+        ? holdingOverviewPath(cph)
+        : submissionPath(cph, submissionId)
     ),
     formAction: animalId
       ? keepReturn(
