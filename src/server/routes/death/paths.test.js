@@ -3,6 +3,7 @@ import {
   animalPagePath,
   deathPath,
   holdingHomePath,
+  holdingOverviewPath,
   isRegisteredPath,
   newAnimalPath,
   submissionPagePath,
@@ -46,6 +47,11 @@ describe('paths', () => {
       'holdingHomePath()',
       () => holdingHomePath('10/081/1234'),
       '/holdings/10/081/1234/cattle'
+    ],
+    [
+      'holdingOverviewPath()',
+      () => holdingOverviewPath('10/081/1234'),
+      '/holdings/10/081/1234'
     ]
   ])('%s gives the path', (_description, path, expected) => {
     // Arrange

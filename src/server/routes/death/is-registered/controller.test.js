@@ -99,7 +99,7 @@ describe('isRegisteredController', () => {
         TEMPLATE,
         expect.objectContaining({
           values: { isRegistered: '' },
-          backLinkHref: '/holdings/10/081/1234/cattle'
+          backLinkHref: '/holdings/10/081/1234'
         })
       )
     })

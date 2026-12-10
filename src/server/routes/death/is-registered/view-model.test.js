@@ -35,7 +35,7 @@ describe('is-registered view model', () => {
       expect(model).toEqual({
         pageTitle: 'Is the animal registered on your holding?',
         heading: 'Is the animal registered on your holding?',
-        backLinkHref: '/holdings/10/081/1234/cattle',
+        backLinkHref: '/holdings/10/081/1234',
         formAction: `${REPORT_PATH}/animals/is-registered`,
         values: { isRegistered: '' },
         errorList: [],

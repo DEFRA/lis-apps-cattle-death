@@ -55,6 +55,14 @@ export function newAnimalPath(cph, submissionId, page) {
 
 /**
  * @param {string} cph
+ * @returns {string} the path of the holding's overview, the hub's own page
+ */
+export function holdingOverviewPath(cph) {
+  return `/holdings/${cph}`
+}
+
+/**
+ * @param {string} cph
  * @returns {string} the path of the holding's page in cattle-home
  */
 export function holdingHomePath(cph) {
