@@ -187,6 +187,44 @@ describe('unregisteredAnimalDetailsController', () => {
       expect(result).toBe('redirected')
     })
 
+    test('it saves an ear tag number typed in lower case with spaces in capitals with none', async () => {
+      // Arrange
+      const { h } = toolkit()
+      const request = requestFor(NEW_ANIMAL, {
+        payload: { ...validAnswers, earTagNumber: 'uk 123456 401561' }
+      })
+
+      // Act
+      await unregisteredAnimalDetailsSubmitController.handler(request, h)
+
+      // Assert
+      expect(mocks.saveAnimal).toHaveBeenCalledWith({
+        ...KEY,
+        animalId: undefined,
+        values: { isRegistered: 'no', ...validAnswers }
+      })
+    })
+
+    test('it shows what was typed again, untransformed, with what is wrong with it', async () => {
+      // Arrange
+      const { h } = toolkit()
+      const request = requestFor(NEW_ANIMAL, {
+        payload: { ...validAnswers, earTagNumber: 'uk 999999 999999' }
+      })
+
+      // Act
+      await unregisteredAnimalDetailsSubmitController.handler(request, h)
+
+      // Assert
+      expect(h.view).toHaveBeenCalledWith(
+        TEMPLATE,
+        expect.objectContaining({
+          values: expect.objectContaining({ earTagNumber: 'uk 999999 999999' })
+        })
+      )
+      expect(mocks.saveAnimal).not.toHaveBeenCalled()
+    })
+
     test('it keeps the ear tag the animal already has', async () => {
       // Arrange
       const { h } = toolkit()
