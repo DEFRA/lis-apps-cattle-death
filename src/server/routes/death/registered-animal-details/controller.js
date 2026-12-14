@@ -1,6 +1,7 @@
 import { plainEarTag } from '@defra/lis-species-cattle'
 import * as dataClient from '#server/services/be4fe/data.js'
 import { REGISTERED } from '#server/journeys/death/is-registered.js'
+import { asHeld } from '#server/journeys/death/registered-animal-details.js'
 import { reportedEarTagsOf } from '../animal-answers.js'
 import { saveDetails, showDetails } from '../details-page.js'
 import {
@@ -47,7 +48,8 @@ const details = {
   formValuesFrom,
   rulesContext,
   earTagItemsFrom,
-  buildViewModel
+  buildViewModel,
+  asHeld
 }
 
 export const registeredAnimalDetailsController = {

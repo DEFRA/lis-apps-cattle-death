@@ -260,6 +260,39 @@ describe('asHeld()', () => {
     expect(result).toEqual(validAnswers)
   })
 
+  test('it gives the ear tag number in capitals with no spaces', () => {
+    // Arrange
+    const answers = { ...validAnswers, earTagNumber: 'uk 123456 401560' }
+
+    // Act
+    const result = asHeld(answers)
+
+    // Assert
+    expect(result).toEqual(validAnswers)
+  })
+
+  test('it leaves a blank ear tag number blank', () => {
+    // Arrange
+    const answers = { ...validAnswers, earTagNumber: '' }
+
+    // Act
+    const result = asHeld(answers)
+
+    // Assert
+    expect(result.earTagNumber).toBe('')
+  })
+
+  test('it leaves as typed an ear tag number that is too long', () => {
+    // Arrange
+    const answers = { ...validAnswers, earTagNumber: 'uk 123456 40156011' }
+
+    // Act
+    const result = asHeld(answers)
+
+    // Assert
+    expect(result).toEqual(answers)
+  })
+
   test('it leaves as typed a breed that names none', () => {
     // Arrange
     const answers = { ...validAnswers, breed: 'b'.repeat(51) }

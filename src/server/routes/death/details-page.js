@@ -113,7 +113,7 @@ export async function saveDetails(details, request, h) {
         details.template,
         details.buildViewModel({
           request,
-          values,
+          values: { ...values, earTagNumber: typed.earTagNumber },
           earTagItems: details.earTagItemsFrom(context, animal),
           errors
         })
