@@ -1,3 +1,4 @@
+import { asHeld } from './registered-animal-details.js'
 import { deathReport } from './report.js'
 
 const NOW = new Date('2026-11-05T10:00:00Z')
@@ -56,6 +57,12 @@ describe('registered animal details rules', () => {
     [
       'is of another animal in the report',
       'UK123456301551',
+      ['UK123456301551'],
+      'alreadyReported'
+    ],
+    [
+      'is of another animal in the report, typed in lower case with spaces',
+      'uk 123456 301551',
       ['UK123456301551'],
       'alreadyReported'
     ],
@@ -174,5 +181,40 @@ describe('registered animal details rules', () => {
 
     // Assert
     expect(page).toBe('registered-animal-details')
+  })
+})
+
+describe('asHeld()', () => {
+  test('it gives the ear tag number in capitals with no spaces', () => {
+    // Arrange
+    const answers = { ...validAnswers, earTagNumber: 'uk 123456 301550' }
+
+    // Act
+    const result = asHeld(answers)
+
+    // Assert
+    expect(result).toEqual(validAnswers)
+  })
+
+  test('it leaves a blank ear tag number blank', () => {
+    // Arrange
+    const answers = { ...validAnswers, earTagNumber: '' }
+
+    // Act
+    const result = asHeld(answers)
+
+    // Assert
+    expect(result.earTagNumber).toBe('')
+  })
+
+  test('it leaves as typed an ear tag number that is too long', () => {
+    // Arrange
+    const answers = { ...validAnswers, earTagNumber: 'uk 123456 30155011' }
+
+    // Act
+    const result = asHeld(answers)
+
+    // Assert
+    expect(result).toEqual(answers)
   })
 })

@@ -6,6 +6,7 @@
 import {
   breeds,
   isTooLongBreed,
+  isTooLongEarTagNumber,
   matchBreedCode,
   plainEarTag
 } from '@defra/lis-species-cattle'
@@ -15,15 +16,23 @@ import { answer, earTagNumberAnswer, REQUIRED, TOO_LONG } from './answer.js'
 import { checkPastDate, parsedDate, pastDate } from './date-answer.js'
 
 /**
- * @template {{ breed: string }} T
+ * @template {{ earTagNumber: string, breed: string }} T
  * @param {T} answers - the unregistered animal's details as typed
- * @returns {T} the answers as they are held: the breed as its code, however
- *   it was typed. A breed that names none is left as typed.
+ * @returns {T} the answers as they are held: the ear tag number in capitals
+ *   with no spaces, and the breed as its code, however each was typed. An
+ *   ear tag number that is too long, and a breed that names none, are left
+ *   as typed.
  */
 export function asHeld(answers) {
-  const { breed } = answers
+  const { earTagNumber, breed } = answers
 
-  return { ...answers, breed: matchBreedCode(breed) ?? breed }
+  return {
+    ...answers,
+    earTagNumber: isTooLongEarTagNumber(earTagNumber)
+      ? earTagNumber
+      : plainEarTag(earTagNumber),
+    breed: matchBreedCode(breed) ?? breed
+  }
 }
 
 /**

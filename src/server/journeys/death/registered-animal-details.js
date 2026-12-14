@@ -5,7 +5,7 @@
  */
 import Joi from 'joi'
 
-import { plainEarTag } from '@defra/lis-species-cattle'
+import { isTooLongEarTagNumber, plainEarTag } from '@defra/lis-species-cattle'
 import { earTagNumberAnswer, REQUIRED } from './answer.js'
 import { pastDate } from './date-answer.js'
 
@@ -16,6 +16,24 @@ import { pastDate } from './date-answer.js'
  * @property {string} [earTagNumber]
  * @property {string} [dateOfDeath] - D/M/YYYY
  */
+
+/**
+ * @template {{ earTagNumber: string }} T
+ * @param {T} answers - the registered animal's details as typed
+ * @returns {T} the answers as they are held: the ear tag number in capitals
+ *   with no spaces, however it was typed. One that is too long is left as
+ *   typed.
+ */
+export function asHeld(answers) {
+  const { earTagNumber } = answers
+
+  return {
+    ...answers,
+    earTagNumber: isTooLongEarTagNumber(earTagNumber)
+      ? earTagNumber
+      : plainEarTag(earTagNumber)
+  }
+}
 
 /**
  * The animal must be one of the holding's and not another animal of
