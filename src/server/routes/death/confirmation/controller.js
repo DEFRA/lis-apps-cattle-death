@@ -46,7 +46,7 @@ export const confirmationController = {
 
     // Nothing sent is nothing to confirm: on to the holding's cattle
     return animalCount === undefined
-      ? h.redirect(`${holdingHomePath(request.params.cph)}/animals`)
+      ? h.redirect(holdingHomePath(request.params.cph))
       : h.view(TEMPLATE, buildViewModel({ request, animalCount }))
   }
 }

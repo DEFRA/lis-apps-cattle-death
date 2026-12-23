@@ -73,9 +73,7 @@ describe('confirmationController', () => {
     await confirmationController.handler(request, h)
 
     // Assert
-    expect(h.redirect).toHaveBeenCalledWith(
-      '/holdings/10/081/1234/cattle/animals'
-    )
+    expect(h.redirect).toHaveBeenCalledWith('/holdings/10/081/1234/cattle')
     expect(h.view).not.toHaveBeenCalled()
   })
 
