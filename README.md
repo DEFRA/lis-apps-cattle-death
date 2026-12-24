@@ -42,17 +42,17 @@ hub and spoke design.
 
 All journey routes sit under `/holdings/{cph*3}/cattle/death`.
 
-| Path                                                      | Purpose                                      |
-| --------------------------------------------------------- | -------------------------------------------- |
-| `/`                                                       | Start, or resume, the holding's death report |
-| `/{submissionId}`                                         | Animals in the report (ear tag list)         |
-| `/{submissionId}/animals/is-registered`                   | Add an animal: was it registered?            |
-| `/{submissionId}/animals/registered-animal-details`       | Details of a registered animal               |
-| `/{submissionId}/animals/unregistered-animal-details`     | Details of an unregistered animal            |
-| `/{submissionId}/animals/{animalId}/...`                  | The same pages, to change a saved animal     |
-| `/{submissionId}/animals/{animalId}/check-animal-details` | Check one animal's answers                   |
-| `/{submissionId}/submit`                                  | Check and send the report                    |
-| `/{submissionId}/confirmation`                            | Confirmation                                 |
+| Path                                                      | Purpose                                     |
+| --------------------------------------------------------- | ------------------------------------------- |
+| `/`                                                       | Start a death report, or continue the draft |
+| `/{submissionId}`                                         | Animals in the report (ear tag list)        |
+| `/{submissionId}/animals/is-registered`                   | Add an animal: was it registered?           |
+| `/{submissionId}/animals/registered-animal-details`       | Details of a registered animal              |
+| `/{submissionId}/animals/unregistered-animal-details`     | Details of an unregistered animal           |
+| `/{submissionId}/animals/{animalId}/...`                  | The same pages, to change a saved animal    |
+| `/{submissionId}/animals/{animalId}/check-animal-details` | Check one animal's answers                  |
+| `/{submissionId}/submit`                                  | Check and send the report                   |
+| `/{submissionId}/confirmation`                            | Confirmation                                |
 
 Also `/assets/cattle-death/{param*}` (built CSS and JavaScript) and `/health`.
 

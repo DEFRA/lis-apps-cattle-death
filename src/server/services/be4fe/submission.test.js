@@ -33,7 +33,6 @@ function submission(animals) {
 
 describe('CattleDeathBe4FeSubmissionClient', () => {
   beforeAll(() => {
-    vi.mocked(submissions.startSubmission).mockResolvedValue(submission([]))
     vi.mocked(submissions.submit).mockResolvedValue(undefined)
   })
 
@@ -41,25 +40,10 @@ describe('CattleDeathBe4FeSubmissionClient', () => {
     vi.clearAllMocks()
   })
 
-  describe('startReport()', () => {
-    test("it starts the holding's report", async () => {
+  describe('getDraftReport()', () => {
+    test("it gives the draft's id, created date and number of animals", async () => {
       // Arrange
-      // Act
-      const result = await client.startReport({ cph: '10/081/0001' })
-
-      // Assert
-      expect(submissions.startSubmission).toHaveBeenCalledWith({
-        cph: '10/081/0001'
-      })
-      expect(result).toEqual({
-        submissionId: '7ZK-M3Q-A9D',
-        animalId: undefined
-      })
-    })
-
-    test("it continues the holding's report with its first animal", async () => {
-      // Arrange
-      vi.mocked(submissions.startSubmission).mockResolvedValueOnce(
+      vi.mocked(submissions.getDraft).mockResolvedValueOnce(
         submission([
           { animalId: 'UK123456301550', status: 'COMPLETE' },
           { animalId: 'UK123456301551', status: 'COMPLETE' }
@@ -67,24 +51,53 @@ describe('CattleDeathBe4FeSubmissionClient', () => {
       )
 
       // Act
-      const result = await client.startReport({ cph: '10/081/0002' })
+      const result = await client.getDraftReport({ cph: '10/081/0001' })
 
       // Assert
+      expect(submissions.getDraft).toHaveBeenCalledWith({ cph: '10/081/0001' })
       expect(result).toEqual({
         submissionId: '7ZK-M3Q-A9D',
-        animalId: 'UK123456301550'
+        createdDate: '2026-11-01T09:00:00Z',
+        animalCount: 2
       })
+    })
+
+    test('it gives null for a holding with no draft', async () => {
+      // Arrange
+      vi.mocked(submissions.getDraft).mockResolvedValueOnce(null)
+
+      // Act
+      const result = await client.getDraftReport({ cph: '10/081/0002' })
+
+      // Assert
+      expect(result).toBeNull()
+    })
+  })
+
+  describe('startNewReport()', () => {
+    test('it replaces the draft and gives the new id', async () => {
+      // Arrange
+      vi.mocked(submissions.replaceDraft).mockResolvedValueOnce(submission([]))
+
+      // Act
+      const result = await client.startNewReport({ cph: '10/081/0001' })
+
+      // Assert
+      expect(submissions.replaceDraft).toHaveBeenCalledWith({
+        cph: '10/081/0001'
+      })
+      expect(result).toEqual({ submissionId: '7ZK-M3Q-A9D' })
     })
 
     test('it passes on a failure', async () => {
       // Arrange
       const unavailable = failure(UNAVAILABLE)
-      vi.mocked(submissions.startSubmission).mockRejectedValueOnce(unavailable)
+      vi.mocked(submissions.replaceDraft).mockRejectedValueOnce(unavailable)
 
       // Act
       let thrown
       try {
-        await client.startReport({ cph: '10/081/0003' })
+        await client.startNewReport({ cph: '10/081/0003' })
       } catch (error) {
         thrown = error
       }
