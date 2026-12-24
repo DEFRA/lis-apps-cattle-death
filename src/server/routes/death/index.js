@@ -6,7 +6,10 @@ import { DEATH_ROUTE } from './paths.js'
 import { echoed } from './form-limits.js'
 import { demandDeathAccess } from './holding-access.js'
 import { demandUnsentReport } from './sent-report.js'
-import { startReportController } from './start/controller.js'
+import {
+  startReportController,
+  startReportSubmitController
+} from './start/controller.js'
 import {
   isRegisteredController,
   isRegisteredSubmitController
@@ -93,6 +96,10 @@ const formField = Joi.string().allow('').default('').custom(echoed)
 // An ear tag number, or a breed, is kept whole, so its page can say it is
 // too long rather than take it as not given
 const wholeFormField = Joi.string().allow('').default('')
+
+const startOrContinuePayload = Joi.object({
+  startOrContinue: formField
+}).options({ stripUnknown: true })
 
 const isRegisteredPayload = Joi.object({
   isRegistered: formField
@@ -188,6 +195,18 @@ const routes = [
     ...startReportController,
     options: {
       validate: holdingParams,
+      pre: [{ method: demandDeathAccess }]
+    }
+  },
+  {
+    method: 'POST',
+    path: DEATH_ROUTE,
+    ...startReportSubmitController,
+    options: {
+      validate: {
+        ...holdingParams,
+        payload: startOrContinuePayload
+      },
       pre: [{ method: demandDeathAccess }]
     }
   },

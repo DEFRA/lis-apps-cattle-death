@@ -1,5 +1,8 @@
 import { ERROR_CONTEXT_PLUGIN_NAME } from '@defra/lis-infra-ui-services/errors'
 
+import { spokeAuth } from '#test-helpers/spoke-auth.js'
+import { createServer } from '#server/server.js'
+import * as submissionClient from '#server/services/be4fe/submission.js'
 import { death } from './index.js'
 import { demandDeathAccess } from './holding-access.js'
 import { demandUnsentReport } from './sent-report.js'
@@ -207,6 +210,117 @@ describe('death routes', () => {
           ])
         )
       }))
+    )
+  })
+})
+
+describe('the entry address', () => {
+  const user = {
+    sub: 'test-user',
+    statements: [
+      {
+        role: 'lis-role-cattle-death',
+        cphs: '*',
+        permissions: [
+          'lis-perm-cattle-death-read',
+          'lis-perm-cattle-death-write'
+        ]
+      }
+    ]
+  }
+  const csrfToken = 'csrf-token'
+  const draft = {
+    submissionId: '7ZK-M3Q-A9D',
+    createdDate: '2026-11-13T10:00:00Z',
+    animalCount: 1
+  }
+  let server
+
+  beforeAll(async () => {
+    server = await createServer()
+    await server.initialize()
+  })
+
+  afterEach(() => {
+    vi.clearAllMocks()
+  })
+
+  afterAll(async () => {
+    await server.stop({ timeout: 0 })
+  })
+
+  /**
+   * @param {string} cph
+   * @returns {object} the request that continues the draft of the holding
+   */
+  function continueDraft(cph) {
+    return {
+      method: 'POST',
+      url: `/holdings/${cph}/cattle/death`,
+      auth: spokeAuth(user),
+      headers: {
+        'sec-fetch-site': 'same-origin',
+        'x-lis-csrf-token': csrfToken
+      },
+      payload: { _csrf: csrfToken, startOrContinue: 'continue' }
+    }
+  }
+
+  test('it serves POST on the entry address behind the access check', async () => {
+    // Arrange
+    vi.mocked(submissionClient.getDraftReport).mockResolvedValueOnce(draft)
+
+    // Act
+    const { statusCode, headers } = await server.inject(
+      continueDraft('10/081/1234')
+    )
+
+    // Assert
+    expect(routeAt('POST', '/death').options.pre).toEqual([
+      { method: demandDeathAccess }
+    ])
+    expect(statusCode).toBe(302)
+    expect(headers.location).toBe(
+      '/holdings/10/081/1234/cattle/death/7ZK-M3Q-A9D'
+    )
+  })
+
+  test('it answers 404 to a POST with a CPH that is not one', async () => {
+    // Act
+    const { statusCode } = await server.inject(continueDraft('10/81/1234'))
+
+    // Assert
+    expect(statusCode).toBe(404)
+    expect(submissionClient.getDraftReport).not.toHaveBeenCalled()
+  })
+
+  test('it asks whether to start again or continue a draft with an animal', async () => {
+    // Arrange
+    vi.mocked(submissionClient.getDraftReport).mockResolvedValueOnce(draft)
+
+    // Act
+    const { statusCode, payload } = await server.inject({
+      method: 'GET',
+      url: '/holdings/10/081/1234/cattle/death',
+      auth: spokeAuth(user)
+    })
+
+    // Assert
+    const radios = payload.match(/<input[^>]*type="radio"[^>]*>/g)
+    expect(statusCode).toBe(200)
+    expect(payload).toMatch(
+      /<legend[^>]*>\s*<h1[^>]*>\s*Start or continue death report\s*<\/h1>\s*<\/legend>/
+    )
+    expect(payload).toMatch(
+      /id="startOrContinue-hint"[^>]*>\s*If you start a new death report, your previous draft will be deleted\.\s*</
+    )
+    expect(radios).toEqual([
+      expect.stringMatching(/name="startOrContinue"[^>]*value="new"/),
+      expect.stringMatching(/name="startOrContinue"[^>]*value="continue"/)
+    ])
+    expect(radios.join()).not.toMatch(/\schecked/)
+    expect(payload).toMatch(
+      /id="startOrContinue-2-item-hint"[^>]*>\s*Date started: 13 Nov 2026\s*</
     )
   })
 })

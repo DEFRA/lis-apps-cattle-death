@@ -10,17 +10,33 @@ import { submissions } from '#server/services/be4fe/client.js'
 export { SUBMITTED_STATUS } from '@defra/lis-hubs-infra-core'
 
 /**
- * Starts the holding's death report, or continues the one not yet
- * submitted.
  * @param {{ cph: string }} holding
- * @returns {Promise<{ submissionId: string, animalId?: string }>} the report
- *   and its first animal, to continue with; a report with no animal yet has
- *   no animalId
+ * @returns {Promise<{ submissionId: string, createdDate: string, animalCount: number } | null>}
+ *   the report the user has not sent, or null when there is none
  */
-export async function startReport({ cph }) {
-  const { submissionId, animals } = await submissions.startSubmission({ cph })
+export async function getDraftReport({ cph }) {
+  const draft = await submissions.getDraft({ cph })
 
-  return { submissionId, animalId: animals[0]?.animalId }
+  if (!draft) {
+    return null
+  }
+
+  return {
+    submissionId: draft.submissionId,
+    createdDate: draft.createdDate,
+    animalCount: draft.animals.length
+  }
+}
+
+/**
+ * Starts an empty report, deleting the one the user has not sent.
+ * @param {{ cph: string }} holding
+ * @returns {Promise<{ submissionId: string }>} the new report
+ */
+export async function startNewReport({ cph }) {
+  const { submissionId } = await submissions.replaceDraft({ cph })
+
+  return { submissionId }
 }
 
 /**
