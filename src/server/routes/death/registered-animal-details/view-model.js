@@ -1,4 +1,4 @@
-import { messageCode } from '@defra/lis-infra-ui-services/copy'
+import { errorMessages } from '@defra/lis-infra-ui-services/copy'
 import { format } from 'date-fns'
 
 import { copy } from '#server/copy/index.js'
@@ -49,17 +49,7 @@ export function formValuesFrom(answers) {
  * @returns {object} the registered animal details view model
  */
 export function buildViewModel({ request, values, earTagItems, errors = [] }) {
-  const messages = errors.map(({ field, code }) => ({
-    field,
-    text: copy(messageCode(MESSAGE_CODES, field, code))
-  }))
-  const errorList = messages.map(({ field, text }) => ({
-    text,
-    href: `#${field}`
-  }))
-  const fieldErrors = Object.fromEntries(
-    messages.map(({ field, text }) => [field, { text }])
-  )
+  const { errorList, fieldErrors } = errorMessages(copy, MESSAGE_CODES, errors)
 
   return {
     // LRS-3006 Error: {title}
