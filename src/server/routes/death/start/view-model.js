@@ -5,16 +5,10 @@ import { copy } from '#server/copy/index.js'
 import { toUkDate } from '#server/common/helpers/calendar-date.js'
 import { holdingOverviewPath, deathPath } from '../paths.js'
 
-const PAGE_TITLE = copy('LRS-3001') // LRS-3001 Start or continue death report
+const PAGE_TITLE = copy('cattle.death.title.start')
 
 export const START_NEW = 'new'
 export const CONTINUE_DRAFT = 'continue'
-
-const MESSAGE_CODES = {
-  startOrContinue: {
-    required: 'LRS-3007' // LRS-3007 Select if you want to start a new death report or continue your draft...
-  }
-}
 
 /**
  * @param {object} options
@@ -31,26 +25,27 @@ export function buildViewModel({
   errors = []
 }) {
   const { cph } = request.params
-  const { errorList, fieldErrors } = errorMessages(copy, MESSAGE_CODES, errors)
+  const { errorList, fieldErrors } = errorMessages(
+    copy,
+    'cattle.death.error',
+    errors
+  )
   const dateStarted = format(
     toUkDate(new Date(draft.createdDate)),
     'd MMM yyyy'
   )
 
   return {
-    // LRS-3006 Error: {title}
     pageTitle: errors.length
-      ? copy('LRS-3006', { title: PAGE_TITLE })
+      ? copy('cattle.death.title.errorPrefix', { title: PAGE_TITLE })
       : PAGE_TITLE,
     heading: PAGE_TITLE,
-    // LRS-3002 If you start a new death report, your previous draft will be deleted.
-    notice: copy('LRS-3002'),
-    // LRS-3003 Start new death report
-    startNewLabel: copy('LRS-3003'),
-    // LRS-3004 Continue draft death report
-    continueLabel: copy('LRS-3004'),
-    // LRS-3005 Date started: {date}
-    dateStartedHint: copy('LRS-3005', { date: dateStarted }),
+    notice: copy('cattle.death.hint.startOrContinue'),
+    startNewLabel: 'Start new death report',
+    continueLabel: 'Continue draft death report',
+    dateStartedHint: copy('cattle.death.hint.continueDraft', {
+      date: dateStarted
+    }),
     backLinkHref: holdingOverviewPath(cph),
     formAction: deathPath(cph),
     values: { startOrContinue },

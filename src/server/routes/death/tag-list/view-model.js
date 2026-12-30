@@ -1,4 +1,4 @@
-import { messageCode } from '@defra/lis-infra-ui-services/copy'
+import { errorText } from '@defra/lis-infra-ui-services/copy'
 import { formatEarTag } from '@defra/lis-infra-ui-services/nunjucks/filters'
 
 import { copy } from '#server/copy/index.js'
@@ -6,18 +6,7 @@ import { CHECK_PAGE } from '../check-return.js'
 import { animalPagePath, newAnimalPath, submissionPath } from '../paths.js'
 import { MAX_ANIMALS } from './limits.js'
 
-const PAGE_TITLE = copy('LRS-3059') // LRS-3059 Report cattle deaths
-
-const MESSAGE_CODES = {
-  addAnother: {
-    required: 'LRS-3060', // LRS-3060 Select yes to report more deaths, or no to continue
-    noAnimals: 'LRS-3061', // LRS-3061 Add at least one animal before continuing
-    tooMany: 'LRS-3062' // LRS-3062 You can add up to {max} animals to one report. Select no to continue
-  },
-  animals: {
-    incomplete: 'LRS-3063' // LRS-3063 Complete all required animal details before continuing
-  }
-}
+const PAGE_TITLE = copy('cattle.death.title.tagList')
 
 /**
  * @typedef {object} ListedAnimal
@@ -50,9 +39,11 @@ export function buildViewModel({
     isReady
   }))
   const firstNotReady = items.find((item) => !item.isReady)
-  const messages = errors.map(({ field, code }) => ({
-    field,
-    text: copy(messageCode(MESSAGE_CODES, field, code), { max: MAX_ANIMALS })
+  const messages = errors.map((error) => ({
+    field: error.field,
+    text: errorText(copy, 'cattle.death.error', error, {
+      values: { max: MAX_ANIMALS }
+    })
   }))
   // The incomplete error is about an animal, not a field on this page, so it
   // links to the row link of the first animal to complete.
@@ -60,9 +51,8 @@ export function buildViewModel({
     field === 'animals' ? `#${firstNotReady.id}` : `#${field}`
 
   return {
-    // LRS-3006 Error: {title}
     pageTitle: errors.length
-      ? copy('LRS-3006', { title: PAGE_TITLE })
+      ? copy('cattle.death.title.errorPrefix', { title: PAGE_TITLE })
       : PAGE_TITLE,
     heading: PAGE_TITLE,
     // With no animals, back to where the first is added.

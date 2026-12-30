@@ -1,9 +1,3 @@
-{# LRS-3008 Back
-   LRS-3009 There is a problem
-   LRS-3013 Select no if the animal has been given an animal ear tag number but...
-   LRS-3014 Yes
-   LRS-3015 No
-   LRS-3010 Continue #}
 {% extends 'layouts/page.njk' %}
 
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
@@ -11,7 +5,7 @@
 
 {% block beforeContent %}
   {{ govukBackLink({
-    text: copy('LRS-3008'),
+    text: "Back",
     href: backLinkHref
   }) }}
 {% endblock %}
@@ -21,7 +15,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorList.length %}
         {{ govukErrorSummary({
-          titleText: copy('LRS-3009'),
+          titleText: copy('cattle.death.heading.errorSummary'),
           errorList: errorList
         }) }}
       {% endif %}
@@ -39,17 +33,17 @@
             }
           },
           hint: {
-            text: copy('LRS-3013')
+            text: copy('cattle.death.hint.isRegistered')
           },
           errorMessage: fieldErrors.isRegistered,
           items: [
-            { value: "yes", text: copy('LRS-3014'), checked: values.isRegistered == "yes" },
-            { value: "no", text: copy('LRS-3015'), checked: values.isRegistered == "no" }
+            { value: "yes", text: "Yes", checked: values.isRegistered == "yes" },
+            { value: "no", text: "No", checked: values.isRegistered == "no" }
           ]
         }) }}
 
         {{ govukButton({
-          text: copy('LRS-3010'),
+          text: "Continue",
           preventDoubleClick: true
         }) }}
       {% endcall %}

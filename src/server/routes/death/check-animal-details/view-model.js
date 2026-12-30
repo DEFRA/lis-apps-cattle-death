@@ -11,17 +11,11 @@ import { animalPagePath } from '../paths.js'
 
 /** @import { DraftDeath } from '#server/services/be4fe/animal.js' */
 
-const PAGE_TITLE = copy('LRS-3049') // LRS-3049 Check animal details
+const PAGE_TITLE = copy('cattle.death.title.checkAnimalDetails')
 const IS_REGISTERED_PAGE = 'is-registered'
 const SHOWN_DATE_FORMAT = 'd MMMM yyyy'
-const YES_NO_TEXT = {
-  yes: copy('LRS-3014'), // LRS-3014 Yes
-  no: copy('LRS-3015') // LRS-3015 No
-}
-const SEX_TEXT = {
-  male: copy('LRS-3045'), // LRS-3045 Male
-  female: copy('LRS-3046') // LRS-3046 Female
-}
+const YES_NO_TEXT = { yes: 'Yes', no: 'No' }
+const SEX_TEXT = { male: 'Male', female: 'Female' }
 
 /**
  * @param {string} date - D/M/YYYY, as saved
@@ -42,8 +36,7 @@ function row(key, value, { href, visuallyHiddenText }) {
     key: { text: key },
     value: { text: value },
     actions: {
-      // LRS-3050 Change
-      items: [{ href, text: copy('LRS-3050'), visuallyHiddenText }]
+      items: [{ href, text: 'Change', visuallyHiddenText }]
     }
   }
 }
@@ -65,58 +58,36 @@ function summaryRows(death, changeHref) {
     })
 
   return [
-    // LRS-3051 Animal registered on holding
-    // LRS-3052 whether the animal is registered on holding
-    row(copy('LRS-3051'), YES_NO_TEXT[death.isRegistered], {
+    row('Animal registered on holding', YES_NO_TEXT[death.isRegistered], {
       href: changeHref(IS_REGISTERED_PAGE, 'isRegistered'),
-      visuallyHiddenText: copy('LRS-3052')
+      visuallyHiddenText: 'whether the animal is registered on holding'
     }),
-    // LRS-3024 Animal ear tag number
-    // LRS-3053 animal ear tag number
     detail(
-      copy('LRS-3024'),
+      'Animal ear tag number',
       formatEarTag(death.earTagNumber),
       'earTagNumber',
-      copy('LRS-3053')
+      'animal ear tag number'
     ),
     ...(isUnregistered
       ? [
-          // LRS-3043 Date of birth
-          // LRS-3054 date of birth
           detail(
-            copy('LRS-3043'),
+            'Date of birth',
             formatDate(death.dateOfBirth),
             'dateOfBirth',
-            copy('LRS-3054')
+            'date of birth'
           )
         ]
       : []),
-    // LRS-3026 Date of death
-    // LRS-3055 date of death
     detail(
-      copy('LRS-3026'),
+      'Date of death',
       formatDate(death.dateOfDeath),
       'dateOfDeath',
-      copy('LRS-3055')
+      'date of death'
     ),
     ...(isUnregistered
       ? [
-          // LRS-3056 Sex
-          // LRS-3057 sex
-          detail(
-            copy('LRS-3056'),
-            SEX_TEXT[death.sex],
-            'sex',
-            copy('LRS-3057')
-          ),
-          // LRS-3047 Breed
-          // LRS-3058 breed
-          detail(
-            copy('LRS-3047'),
-            breedListText(death.breed),
-            'breed',
-            copy('LRS-3058')
-          )
+          detail('Sex', SEX_TEXT[death.sex], 'sex', 'sex'),
+          detail('Breed', breedListText(death.breed), 'breed', 'breed')
         ]
       : [])
   ]

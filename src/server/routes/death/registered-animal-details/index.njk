@@ -1,10 +1,3 @@
-{# LRS-3008 Back
-   LRS-3009 There is a problem
-   LRS-3024 Animal ear tag number
-   LRS-3025 Start typing all or part of the animal’s ear tag number, for example...
-   LRS-3026 Date of death
-   LRS-3027 Select from the calendar or enter manually, for example 27/3/2026
-   LRS-3010 Continue #}
 {% extends 'layouts/page.njk' %}
 
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
@@ -13,7 +6,7 @@
 
 {% block beforeContent %}
   {{ govukBackLink({
-    text: copy('LRS-3008'),
+    text: "Back",
     href: backLinkHref
   }) }}
 {% endblock %}
@@ -23,7 +16,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorList.length %}
         {{ govukErrorSummary({
-          titleText: copy('LRS-3009'),
+          titleText: copy('cattle.death.heading.errorSummary'),
           errorList: errorList
         }) }}
       {% endif %}
@@ -39,11 +32,11 @@
           containerClasses: "app-autocomplete--width-20",
           value: values.earTagNumber,
           label: {
-            text: copy('LRS-3024'),
+            text: copy('cattle.death.label.earTagNumber'),
             classes: "govuk-label--m"
           },
           hint: {
-            text: copy('LRS-3025')
+            text: copy('cattle.death.hint.earTagNumber')
           },
           errorMessage: fieldErrors.earTagNumber,
           items: earTagItems,
@@ -56,18 +49,18 @@
           name: "dateOfDeath",
           value: values.dateOfDeath,
           label: {
-            text: copy('LRS-3026'),
+            text: copy('cattle.death.label.dateOfDeath'),
             classes: "govuk-label--m"
           },
           hint: {
-            text: copy('LRS-3027')
+            text: copy('cattle.death.hint.dateOfDeath')
           },
           errorMessage: fieldErrors.dateOfDeath,
           maxDate: maxDateOfDeath
         }) }}
 
         {{ govukButton({
-          text: copy('LRS-3010'),
+          text: "Continue",
           preventDoubleClick: true
         }) }}
       {% endcall %}

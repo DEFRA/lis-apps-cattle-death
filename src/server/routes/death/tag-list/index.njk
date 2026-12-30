@@ -1,16 +1,3 @@
-{# LRS-3008 Back
-   LRS-3009 There is a problem
-   LRS-3064 Select the animal ear tag number from the list to update the details...
-   LRS-3065 Ready to send
-   LRS-3066 Incomplete
-   LRS-3067 Cattle deaths to report
-   LRS-3068 Tag number
-   LRS-3069 Status
-   LRS-3070 No deaths have been recorded.
-   LRS-3071 Add more animals
-   LRS-3014 Yes
-   LRS-3015 No
-   LRS-3010 Continue #}
 {% extends 'layouts/page.njk' %}
 
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
@@ -21,7 +8,7 @@
 
 {% block beforeContent %}
   {{ govukBackLink({
-    text: copy('LRS-3008'),
+    text: "Back",
     href: backLinkHref
   }) }}
 {% endblock %}
@@ -31,7 +18,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorList.length %}
         {{ govukErrorSummary({
-          titleText: copy('LRS-3009'),
+          titleText: copy('cattle.death.heading.errorSummary'),
           errorList: errorList
         }) }}
       {% endif %}
@@ -39,7 +26,7 @@
       <h1 class="govuk-heading-l">{{ heading }}</h1>
 
       <p class="govuk-body">
-        {{ copy('LRS-3064') }}
+        {{ copy('cattle.death.body.tagList') }}
       </p>
 
       {% if animals.length %}
@@ -50,9 +37,9 @@
           {% endset %}
           {% set statusHtml %}
             {% if animal.isReady %}
-              {{ govukTag({ text: copy('LRS-3065'), classes: "govuk-tag--green" }) }}
+              {{ govukTag({ text: "Ready to send", classes: "govuk-tag--green" }) }}
             {% else %}
-              {{ govukTag({ text: copy('LRS-3066'), classes: "govuk-tag--blue" }) }}
+              {{ govukTag({ text: "Incomplete", classes: "govuk-tag--blue" }) }}
             {% endif %}
           {% endset %}
           {% set animalRows = (animalRows.push([
@@ -61,20 +48,20 @@
           ]), animalRows) %}
         {% endfor %}
 
-        {% call lisScrollablePane({ label: copy('LRS-3067') }) %}
+        {% call lisScrollablePane({ label: "Cattle deaths to report" }) %}
           {{ govukTable({
             attributes: { id: "animals" },
-            caption: copy('LRS-3067'),
+            caption: "Cattle deaths to report",
             captionClasses: "govuk-visually-hidden",
             head: [
-              { text: copy('LRS-3068') },
-              { text: copy('LRS-3069'), format: "numeric" }
+              { text: "Tag number" },
+              { text: "Status", format: "numeric" }
             ],
             rows: animalRows
           }) }}
         {% endcall %}
       {% else %}
-        <p class="govuk-body">{{ copy('LRS-3070') }}</p>
+        <p class="govuk-body">{{ copy('cattle.death.body.noAnimals') }}</p>
       {% endif %}
 
       {% call lisForm({ action: formAction }) %}
@@ -84,19 +71,19 @@
           name: "addAnother",
           fieldset: {
             legend: {
-              text: copy('LRS-3071'),
+              text: copy('cattle.death.label.addAnother'),
               classes: "govuk-fieldset__legend--m"
             }
           },
           errorMessage: fieldErrors.addAnother,
           items: [
-            { value: "yes", text: copy('LRS-3014'), checked: values.addAnother == "yes" },
-            { value: "no", text: copy('LRS-3015'), checked: values.addAnother == "no" }
+            { value: "yes", text: "Yes", checked: values.addAnother == "yes" },
+            { value: "no", text: "No", checked: values.addAnother == "no" }
           ]
         }) }}
 
         {{ govukButton({
-          text: copy('LRS-3010'),
+          text: "Continue",
           preventDoubleClick: true
         }) }}
       {% endcall %}

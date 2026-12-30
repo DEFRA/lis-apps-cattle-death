@@ -10,16 +10,17 @@ export const CONFIRMATION_PAGE = 'confirmation'
  * @returns {object} the death report sent view model
  */
 export function buildViewModel({ request, animalCount }) {
-  // LRS-3075 {count, plural, one {{count} death reported} other {{count} deaths reported}}
-  const title = copy('LRS-3075', { count: animalCount })
+  const title = copy('cattle.death.title.confirmation', { count: animalCount })
 
   return {
     pageTitle: title,
     heading: title,
-    // LRS-3076 {count, plural, one {We have received your death report.} other {We...
-    received: copy('LRS-3076', { count: animalCount }),
-    // LRS-3077 {count, plural, one {You will receive an email once your report has been...
-    reviewed: copy('LRS-3077', { count: animalCount }),
+    received: copy('cattle.death.body.confirmationReceived', {
+      count: animalCount
+    }),
+    reviewed: copy('cattle.death.body.confirmationReviewed', {
+      count: animalCount
+    }),
     homeHref: holdingHomePath(request.params.cph)
   }
 }

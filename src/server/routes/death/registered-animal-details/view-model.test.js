@@ -88,6 +88,21 @@ describe('registered animal details view model', () => {
       )
     })
 
+    test('the ear tag required message is "Enter all or part of the animal ear tag number you are reporting"', () => {
+      // Arrange
+      const request = { params: NEW_ANIMAL, query: {} }
+      const errors = [{ field: 'earTagNumber', code: 'required' }]
+
+      // Act
+      const model = buildViewModel({ request, values, earTagItems: [], errors })
+
+      // Assert
+      const text =
+        'Enter all or part of the animal ear tag number you are reporting'
+      expect(model.errorList).toEqual([{ text, href: '#earTagNumber' }])
+      expect(model.fieldErrors.earTagNumber).toEqual({ text })
+    })
+
     test('it words each error in the summary, linked to its field, and on the field', () => {
       // Arrange
       const request = { params: NEW_ANIMAL, query: {} }
@@ -200,13 +215,22 @@ describe('registered animal details view model', () => {
     })
 
     test.each([
-      ['an unknown code', { field: 'dateOfDeath', code: 'notOnHolding' }],
-      ['an unknown field', { field: 'sex', code: 'required' }],
+      [
+        'an unknown code',
+        { field: 'earTagNumber', code: 'notAvailable' },
+        'cattle.death.error.registeredEarTagNumber.notAvailable'
+      ],
+      [
+        'an unknown field',
+        { field: 'dam', code: 'required' },
+        'cattle.death.error.dam.required'
+      ],
       [
         'an inherited property name',
-        { field: 'earTagNumber', code: 'toString' }
+        { field: 'dateOfDeath', code: 'toString' },
+        'cattle.death.error.dateOfDeath.toString'
       ]
-    ])('it throws for %s', (_description, unworded) => {
+    ])('it throws for %s', (_description, unworded, key) => {
       // Arrange
       const request = { params: NEW_ANIMAL, query: {} }
       let error
@@ -220,9 +244,7 @@ describe('registered animal details view model', () => {
 
       // Assert
       expect(error).toBeInstanceOf(Error)
-      expect(error.message).toBe(
-        `No message for ${unworded.field} ${unworded.code}`
-      )
+      expect(error.message).toBe(`No copy for ${key}`)
     })
   })
 })

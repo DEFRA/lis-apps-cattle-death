@@ -11,14 +11,8 @@ import {
 
 /** @import { IsRegisteredAnswers } from '#server/journeys/death/is-registered.js' */
 
-const PAGE_TITLE = copy('LRS-3011') // LRS-3011 Is the animal registered on your holding?
+const PAGE_TITLE = copy('cattle.death.title.isRegistered')
 export const IS_REGISTERED_PAGE = 'is-registered'
-
-const MESSAGE_CODES = {
-  isRegistered: {
-    required: 'LRS-3012' // LRS-3012 Select if the animal is already registered to your holding
-  }
-}
 
 /**
  * @param {object} answers
@@ -44,12 +38,15 @@ export function buildViewModel({
   isFirstAnimal = false
 }) {
   const { cph, submissionId, animalId } = request.params
-  const { errorList, fieldErrors } = errorMessages(copy, MESSAGE_CODES, errors)
+  const { errorList, fieldErrors } = errorMessages(
+    copy,
+    'cattle.death.error',
+    errors
+  )
 
   return {
-    // LRS-3006 Error: {title}
     pageTitle: errors.length
-      ? copy('LRS-3006', { title: PAGE_TITLE })
+      ? copy('cattle.death.title.errorPrefix', { title: PAGE_TITLE })
       : PAGE_TITLE,
     heading: PAGE_TITLE,
     // The first animal is where the report starts, from the holding; any
