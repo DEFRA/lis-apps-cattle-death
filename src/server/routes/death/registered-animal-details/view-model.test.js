@@ -157,5 +157,72 @@ describe('registered animal details view model', () => {
       // Assert
       expect(shown.values).toEqual({ ...values, earTagNumber: longest })
     })
+
+    test.each([
+      [
+        'earTagNumber',
+        'required',
+        'Enter all or part of the animal ear tag number you are reporting'
+      ],
+      [
+        'earTagNumber',
+        'tooLong',
+        'Animal ear tag number must be 15 characters or fewer'
+      ],
+      [
+        'earTagNumber',
+        'notOnHolding',
+        'This animal does not appear to be registered to your holding. If you believe this is incorrect, contact BCMS'
+      ],
+      [
+        'earTagNumber',
+        'alreadyReported',
+        'This animal ear tag number has already been added to this report'
+      ],
+      ['dateOfDeath', 'required', 'Enter the date the animal died'],
+      [
+        'dateOfDeath',
+        'invalid',
+        'Date of death must be a real date, for example 01/05/2026'
+      ],
+      ['dateOfDeath', 'future', 'Date of death needs to be in the past']
+    ])('it words %s %s', (field, code, expected) => {
+      // Arrange
+      const request = { params: NEW_ANIMAL, query: {} }
+      const errors = [{ field, code }]
+
+      // Act
+      const model = buildViewModel({ request, values, earTagItems: [], errors })
+
+      // Assert
+      expect(model.errorList.map(({ text }) => text)).toEqual([expected])
+      expect(model.fieldErrors).toEqual({ [field]: { text: expected } })
+    })
+
+    test.each([
+      ['an unknown code', { field: 'dateOfDeath', code: 'notOnHolding' }],
+      ['an unknown field', { field: 'sex', code: 'required' }],
+      [
+        'an inherited property name',
+        { field: 'earTagNumber', code: 'toString' }
+      ]
+    ])('it throws for %s', (_description, unworded) => {
+      // Arrange
+      const request = { params: NEW_ANIMAL, query: {} }
+      let error
+
+      // Act
+      try {
+        buildViewModel({ request, values, earTagItems: [], errors: [unworded] })
+      } catch (e) {
+        error = e
+      }
+
+      // Assert
+      expect(error).toBeInstanceOf(Error)
+      expect(error.message).toBe(
+        `No message for ${unworded.field} ${unworded.code}`
+      )
+    })
   })
 })

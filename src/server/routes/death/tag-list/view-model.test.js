@@ -91,4 +91,55 @@ describe('tag list view model', () => {
       text: 'Select yes to report more deaths, or no to continue'
     })
   })
+
+  test.each([
+    [
+      'addAnother',
+      'required',
+      'Select yes to report more deaths, or no to continue'
+    ],
+    ['addAnother', 'noAnimals', 'Add at least one animal before continuing'],
+    [
+      'addAnother',
+      'tooMany',
+      'You can add up to 50 animals to one report. Select no to continue'
+    ],
+    [
+      'animals',
+      'incomplete',
+      'Complete all required animal details before continuing'
+    ]
+  ])('it words %s %s', (field, code, expected) => {
+    // Arrange
+    const errors = [{ field, code }]
+
+    // Act
+    const model = buildViewModel({ request, animals: [unfinished], errors })
+
+    // Assert
+    expect(model.errorList.map(({ text }) => text)).toEqual([expected])
+    expect(model.fieldErrors).toEqual({ [field]: { text: expected } })
+  })
+
+  test.each([
+    ['an unknown code', { field: 'addAnother', code: 'future' }],
+    ['an unknown field', { field: 'dam', code: 'required' }],
+    ['an inherited property name', { field: 'animals', code: 'toString' }]
+  ])('it throws for %s', (_description, unworded) => {
+    // Arrange
+    let error
+
+    // Act
+    try {
+      buildViewModel({ request, animals: [unfinished], errors: [unworded] })
+    } catch (e) {
+      error = e
+    }
+
+    // Assert
+    expect(error).toBeInstanceOf(Error)
+    expect(error.message).toBe(
+      `No message for ${unworded.field} ${unworded.code}`
+    )
+  })
 })

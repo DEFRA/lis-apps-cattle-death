@@ -1,3 +1,9 @@
+{# LRS-3008 Back
+   LRS-3009 There is a problem
+   LRS-3013 Select no if the animal has been given an animal ear tag number but...
+   LRS-3014 Yes
+   LRS-3015 No
+   LRS-3010 Continue #}
 {% extends 'layouts/page.njk' %}
 
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
@@ -5,7 +11,7 @@
 
 {% block beforeContent %}
   {{ govukBackLink({
-    text: "Back",
+    text: copy('LRS-3008'),
     href: backLinkHref
   }) }}
 {% endblock %}
@@ -15,7 +21,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorList.length %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: copy('LRS-3009'),
           errorList: errorList
         }) }}
       {% endif %}
@@ -33,17 +39,17 @@
             }
           },
           hint: {
-            text: "Select no if the animal has been given an animal ear tag number but died before being registered on the Livestock Reporting System."
+            text: copy('LRS-3013')
           },
           errorMessage: fieldErrors.isRegistered,
           items: [
-            { value: "yes", text: "Yes", checked: values.isRegistered == "yes" },
-            { value: "no", text: "No", checked: values.isRegistered == "no" }
+            { value: "yes", text: copy('LRS-3014'), checked: values.isRegistered == "yes" },
+            { value: "no", text: copy('LRS-3015'), checked: values.isRegistered == "no" }
           ]
         }) }}
 
         {{ govukButton({
-          text: "Continue",
+          text: copy('LRS-3010'),
           preventDoubleClick: true
         }) }}
       {% endcall %}

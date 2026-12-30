@@ -1,37 +1,7 @@
+import { copy } from '#server/copy/index.js'
 import { holdingHomePath } from '../paths.js'
 
 export const CONFIRMATION_PAGE = 'confirmation'
-
-/**
- * @param {number} animalCount
- * @returns {string} what was reported, a single death worded as one
- */
-function reported(animalCount) {
-  return animalCount === 1
-    ? '1 death reported'
-    : `${animalCount} deaths reported`
-}
-
-/**
- * @param {number} animalCount
- * @returns {string} that the report arrived, a single death worded as one
- */
-function received(animalCount) {
-  const reports = animalCount === 1 ? 'report' : 'reports'
-
-  return `We have received your death ${reports}. You will also receive a confirmation email.`
-}
-
-/**
- * @param {number} animalCount
- * @returns {string} what the keeper hears after the review, a single death
- *   worded as one
- */
-function reviewed(animalCount) {
-  const reports = animalCount === 1 ? 'report has' : 'reports have'
-
-  return `You will receive an email once your ${reports} been reviewed if it is successful or we require further information.`
-}
 
 /**
  * @param {object} options
@@ -40,13 +10,16 @@ function reviewed(animalCount) {
  * @returns {object} the death report sent view model
  */
 export function buildViewModel({ request, animalCount }) {
-  const title = reported(animalCount)
+  // LRS-3075 {count, plural, one {{count} death reported} other {{count} deaths reported}}
+  const title = copy('LRS-3075', { count: animalCount })
 
   return {
     pageTitle: title,
     heading: title,
-    received: received(animalCount),
-    reviewed: reviewed(animalCount),
+    // LRS-3076 {count, plural, one {We have received your death report.} other {We...
+    received: copy('LRS-3076', { count: animalCount }),
+    // LRS-3077 {count, plural, one {You will receive an email once your report has been...
+    reviewed: copy('LRS-3077', { count: animalCount }),
     homeHref: holdingHomePath(request.params.cph)
   }
 }

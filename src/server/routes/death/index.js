@@ -2,6 +2,7 @@ import Boom from '@hapi/boom'
 import Joi from 'joi'
 import { withErrorContext } from '@defra/lis-infra-ui-services/errors'
 
+import { copy } from '#server/copy/index.js'
 import { DEATH_ROUTE } from './paths.js'
 import { echoed } from './form-limits.js'
 import { demandDeathAccess } from './holding-access.js'
@@ -297,7 +298,8 @@ export const death = {
     register(server) {
       // A failure on any of them, a failed send included, names what is
       // unavailable
-      server.route(withErrorContext('Death reports', routes))
+      // LRS-3000 Death reports
+      server.route(withErrorContext(copy('LRS-3000'), routes))
     }
   }
 }

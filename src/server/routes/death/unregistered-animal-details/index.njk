@@ -1,3 +1,16 @@
+{# LRS-3008 Back
+   LRS-3009 There is a problem
+   LRS-3024 Animal ear tag number
+   LRS-3025 Start typing all or part of the animal’s ear tag number, for example...
+   LRS-3043 Date of birth
+   LRS-3027 Select from the calendar or enter manually, for example 27/3/2026
+   LRS-3026 Date of death
+   LRS-3044 Sex of the animal
+   LRS-3045 Male
+   LRS-3046 Female
+   LRS-3047 Breed
+   LRS-3048 Start typing the breed or breed code and select from the list, or...
+   LRS-3010 Continue #}
 {% extends 'layouts/page.njk' %}
 
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
@@ -6,7 +19,7 @@
 
 {% block beforeContent %}
   {{ govukBackLink({
-    text: "Back",
+    text: copy('LRS-3008'),
     href: backLinkHref
   }) }}
 {% endblock %}
@@ -16,7 +29,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorList.length %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: copy('LRS-3009'),
           errorList: errorList
         }) }}
       {% endif %}
@@ -32,11 +45,11 @@
           containerClasses: "app-autocomplete--width-20",
           value: values.earTagNumber,
           label: {
-            text: "Animal ear tag number",
+            text: copy('LRS-3024'),
             classes: "govuk-label--m"
           },
           hint: {
-            text: "Start typing all or part of the animal’s ear tag number, for example the last 3 digits or your herd mark"
+            text: copy('LRS-3025')
           },
           errorMessage: fieldErrors.earTagNumber,
           items: earTagItems,
@@ -49,11 +62,11 @@
           name: "dateOfBirth",
           value: values.dateOfBirth,
           label: {
-            text: "Date of birth",
+            text: copy('LRS-3043'),
             classes: "govuk-label--m"
           },
           hint: {
-            text: "Select from the calendar or enter manually, for example 27/3/2026"
+            text: copy('LRS-3027')
           },
           errorMessage: fieldErrors.dateOfBirth,
           maxDate: maxDate
@@ -64,11 +77,11 @@
           name: "dateOfDeath",
           value: values.dateOfDeath,
           label: {
-            text: "Date of death",
+            text: copy('LRS-3026'),
             classes: "govuk-label--m"
           },
           hint: {
-            text: "Select from the calendar or enter manually, for example 27/3/2026"
+            text: copy('LRS-3027')
           },
           errorMessage: fieldErrors.dateOfDeath,
           maxDate: maxDate
@@ -80,14 +93,14 @@
           name: "sex",
           fieldset: {
             legend: {
-              text: "Sex of the animal",
+              text: copy('LRS-3044'),
               classes: "govuk-fieldset__legend--m"
             }
           },
           errorMessage: fieldErrors.sex,
           items: [
-            { value: "male", text: "Male", checked: values.sex == "male" },
-            { value: "female", text: "Female", checked: values.sex == "female" }
+            { value: "male", text: copy('LRS-3045'), checked: values.sex == "male" },
+            { value: "female", text: copy('LRS-3046'), checked: values.sex == "female" }
           ]
         }) }}
 
@@ -98,11 +111,11 @@
           containerClasses: "app-autocomplete--width-20",
           value: values.breed,
           label: {
-            text: "Breed",
+            text: copy('LRS-3047'),
             classes: "govuk-label--m"
           },
           hint: {
-            text: "Start typing the breed or breed code and select from the list, or enter it in full"
+            text: copy('LRS-3048')
           },
           errorMessage: fieldErrors.breed,
           items: breedItems,
@@ -110,7 +123,7 @@
         }) }}
 
         {{ govukButton({
-          text: "Continue",
+          text: copy('LRS-3010'),
           preventDoubleClick: true
         }) }}
       {% endcall %}
