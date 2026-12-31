@@ -90,5 +90,58 @@ describe('is-registered view model', () => {
       expect(model.errorList).toEqual([{ text, href: '#isRegistered' }])
       expect(model.fieldErrors).toEqual({ isRegistered: { text } })
     })
+
+    test.each([
+      [
+        'isRegistered',
+        'required',
+        'Select if the animal is already registered to your holding'
+      ]
+    ])('it words %s %s', (field, code, expected) => {
+      // Arrange
+      const request = { params: NEW_ANIMAL, query: {} }
+      const errors = [{ field, code }]
+
+      // Act
+      const model = buildViewModel({
+        request,
+        values: { isRegistered: '' },
+        errors
+      })
+
+      // Assert
+      expect(model.errorList.map(({ text }) => text)).toEqual([expected])
+      expect(model.fieldErrors).toEqual({ [field]: { text: expected } })
+    })
+
+    test.each([
+      ['an unknown code', { field: 'isRegistered', code: 'future' }],
+      ['an unknown field', { field: 'dam', code: 'required' }],
+      [
+        'an inherited property name',
+        { field: 'isRegistered', code: 'toString' }
+      ]
+    ])('it throws for %s', (_description, unworded) => {
+      // Arrange
+      const request = { params: NEW_ANIMAL, query: {} }
+      let error
+
+      // Act
+      try {
+        buildViewModel({
+          request,
+          values: { isRegistered: '' },
+          errors: [unworded]
+        })
+      } catch (e) {
+        error = e
+      }
+
+      // Assert
+      expect(error).toBeInstanceOf(Error)
+      expect(error.message).toBe(
+        `No copy for cattle.death.error.${unworded.field}.${unworded.code}`
+      )
+    })
   })
 })

@@ -2,11 +2,13 @@ import { readFileSync } from 'node:fs'
 import nunjucks from 'nunjucks'
 import { createNunjucksConfig } from '@defra/lis-infra-ui-services/nunjucks/plugin'
 import { config } from '#config/config.js'
+import { copy } from '#server/copy/index.js'
 
 const { environment } = createNunjucksConfig({
   config,
   logger: {},
-  moduleId: 'cattle-death'
+  moduleId: 'cattle-death',
+  copy
 }).options.compileOptions
 const template = nunjucks.compile(
   readFileSync(new URL('./index.njk', import.meta.url), 'utf8'),

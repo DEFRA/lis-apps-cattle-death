@@ -4,6 +4,8 @@ import { buildViewModel, formValuesFrom } from './view-model.js'
 const REPORT_PATH = '/holdings/10/081/1234/cattle/death/7ZK-M3Q-A9D'
 const NEW_ANIMAL = { cph: '10/081/1234', submissionId: '7ZK-M3Q-A9D' }
 const SAVED_ANIMAL = { ...NEW_ANIMAL, animalId: 'UK123456401560' }
+const BREED =
+  'Enter the animal breed or breed code into the text box and select the correct one from the suggested options'
 const values = {
   earTagNumber: 'UK123456401560',
   dateOfBirth: '1/11/2026',
@@ -77,6 +79,20 @@ describe('unregistered animal details view model', () => {
       expect(model.backLinkHref).toBe(
         `${REPORT_PATH}/animals/UK123456401560/check-animal-details`
       )
+    })
+
+    test('the ear tag required message is "Enter the animal ear tag number you are reporting"', () => {
+      // Arrange
+      const request = { params: NEW_ANIMAL, query: {} }
+      const errors = [{ field: 'earTagNumber', code: 'required' }]
+
+      // Act
+      const model = buildViewModel({ request, values, earTagItems: [], errors })
+
+      // Assert
+      const text = 'Enter the animal ear tag number you are reporting'
+      expect(model.errorList).toEqual([{ text, href: '#earTagNumber' }])
+      expect(model.fieldErrors.earTagNumber).toEqual({ text })
     })
 
     test('it words each error in the summary, linked to its field, and on the field', () => {
@@ -165,6 +181,96 @@ describe('unregistered animal details view model', () => {
 
       // Assert
       expect(shown.values).toEqual(longest)
+    })
+
+    test.each([
+      [
+        'earTagNumber',
+        'required',
+        'Enter the animal ear tag number you are reporting'
+      ],
+      [
+        'earTagNumber',
+        'tooLong',
+        'Animal ear tag number must be 15 characters or fewer'
+      ],
+      [
+        'earTagNumber',
+        'notAvailable',
+        'Enter the animal ear tag number you are reporting'
+      ],
+      [
+        'earTagNumber',
+        'alreadyReported',
+        'This animal ear tag number has already been added to this report'
+      ],
+      ['dateOfBirth', 'required', 'Enter the date the animal was born'],
+      [
+        'dateOfBirth',
+        'invalid',
+        'Date of birth must be a real date, for example 01/05/2026'
+      ],
+      ['dateOfBirth', 'future', 'Date of birth must be in the past'],
+      ['dateOfDeath', 'required', 'Enter the date the animal died'],
+      [
+        'dateOfDeath',
+        'invalid',
+        'Date of death must be a real date, for example 01/05/2026'
+      ],
+      ['dateOfDeath', 'future', 'Date of death needs to be in the past'],
+      [
+        'dateOfDeath',
+        'beforeBirth',
+        'Date of death cannot be before the date of birth'
+      ],
+      ['sex', 'required', 'Select if the animal is male or female'],
+      ['breed', 'required', BREED],
+      ['breed', 'tooLong', 'Breed must be 50 characters or fewer'],
+      ['breed', 'unknown', BREED]
+    ])('it words %s %s', (field, code, expected) => {
+      // Arrange
+      const request = { params: NEW_ANIMAL, query: {} }
+      const errors = [{ field, code }]
+
+      // Act
+      const model = buildViewModel({ request, values, earTagItems: [], errors })
+
+      // Assert
+      expect(model.errorList.map(({ text }) => text)).toEqual([expected])
+      expect(model.fieldErrors).toEqual({ [field]: { text: expected } })
+    })
+
+    test.each([
+      [
+        'an unknown code',
+        { field: 'earTagNumber', code: 'notOnHolding' },
+        'cattle.death.error.unregisteredEarTagNumber.notOnHolding'
+      ],
+      [
+        'an unknown field',
+        { field: 'dam', code: 'required' },
+        'cattle.death.error.dam.required'
+      ],
+      [
+        'an inherited property name',
+        { field: 'breed', code: 'toString' },
+        'cattle.death.error.breed.toString'
+      ]
+    ])('it throws for %s', (_description, unworded, key) => {
+      // Arrange
+      const request = { params: NEW_ANIMAL, query: {} }
+      let error
+
+      // Act
+      try {
+        buildViewModel({ request, values, earTagItems: [], errors: [unworded] })
+      } catch (e) {
+        error = e
+      }
+
+      // Assert
+      expect(error).toBeInstanceOf(Error)
+      expect(error.message).toBe(`No copy for ${key}`)
     })
   })
 })

@@ -15,7 +15,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorList.length %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: copy('cattle.death.heading.errorSummary'),
           errorList: errorList
         }) }}
       {% endif %}
@@ -33,7 +33,7 @@
             }
           },
           hint: {
-            text: "Select no if the animal has been given an animal ear tag number but died before being registered on the Livestock Reporting System."
+            text: copy('cattle.death.hint.isRegistered')
           },
           errorMessage: fieldErrors.isRegistered,
           items: [

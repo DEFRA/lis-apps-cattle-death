@@ -3,7 +3,7 @@ import * as animalClient from '#server/services/be4fe/animal.js'
 import * as submissionClient from '#server/services/be4fe/submission.js'
 import { deathReport } from '#server/journeys/death/report.js'
 import { animalOf, reportOf } from './report-key.js'
-import { MAX_ANIMALS } from './tag-list/messages.js'
+import { MAX_ANIMALS } from './tag-list/limits.js'
 
 /** @import { Request } from '@hapi/hapi' */
 /** @import { DraftDeath } from '#server/services/be4fe/animal.js' */

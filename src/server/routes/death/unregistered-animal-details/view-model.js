@@ -1,16 +1,17 @@
+import { errorMessages } from '@defra/lis-infra-ui-services/copy'
 import { breedListText, breedOptions } from '@defra/lis-species-cattle'
 import { format } from 'date-fns'
 
+import { copy } from '#server/copy/index.js'
 import { DATE_FORMAT, toUkDate } from '#server/common/helpers/calendar-date.js'
 import { UNREGISTERED } from '#server/journeys/death/is-registered.js'
 import { backLinkPath, keepReturn } from '../check-return.js'
 import { echoed } from '../form-limits.js'
 import { animalOrNewPath, isRegisteredPath } from '../paths.js'
-import { getMessage } from './messages.js'
 
 /** @import { UnregisteredAnimalDetailsAnswers } from '#server/journeys/death/unregistered-animal-details.js' */
 
-const PAGE_TITLE = 'Animal details'
+const PAGE_TITLE = copy('cattle.death.title.unregisteredAnimal')
 const FIELDS = ['earTagNumber', 'dateOfBirth', 'dateOfDeath', 'sex', 'breed']
 export const UNREGISTERED_DETAILS_PAGE = 'unregistered-animal-details'
 
@@ -35,16 +36,17 @@ export function formValuesFrom(answers) {
  * @returns {object} the unregistered animal details view model
  */
 export function buildViewModel({ request, values, earTagItems, errors = [] }) {
-  const errorList = errors.map((error) => ({
-    text: getMessage(error),
-    href: `#${error.field}`
-  }))
-  const fieldErrors = Object.fromEntries(
-    errors.map((error) => [error.field, { text: getMessage(error) }])
+  const { errorList, fieldErrors } = errorMessages(
+    copy,
+    'cattle.death.error',
+    errors,
+    { fields: { earTagNumber: 'unregisteredEarTagNumber' } }
   )
 
   return {
-    pageTitle: errors.length ? `Error: ${PAGE_TITLE}` : PAGE_TITLE,
+    pageTitle: errors.length
+      ? copy('cattle.death.title.errorPrefix', { title: PAGE_TITLE })
+      : PAGE_TITLE,
     heading: PAGE_TITLE,
     backLinkHref: backLinkPath(
       request,

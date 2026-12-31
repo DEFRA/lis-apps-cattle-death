@@ -2,6 +2,7 @@ import { formatEarTag } from '@defra/lis-infra-ui-services/nunjucks/filters'
 import { breedListText } from '@defra/lis-species-cattle'
 import { format, parse } from 'date-fns'
 
+import { copy } from '#server/copy/index.js'
 import { DATE_FORMAT } from '#server/common/helpers/calendar-date.js'
 import { deathReport } from '#server/journeys/death/report.js'
 import { UNREGISTERED } from '#server/journeys/death/is-registered.js'
@@ -10,7 +11,7 @@ import { animalPagePath } from '../paths.js'
 
 /** @import { DraftDeath } from '#server/services/be4fe/animal.js' */
 
-const PAGE_TITLE = 'Check animal details'
+const PAGE_TITLE = copy('cattle.death.title.checkAnimalDetails')
 const IS_REGISTERED_PAGE = 'is-registered'
 const SHOWN_DATE_FORMAT = 'd MMMM yyyy'
 const YES_NO_TEXT = { yes: 'Yes', no: 'No' }

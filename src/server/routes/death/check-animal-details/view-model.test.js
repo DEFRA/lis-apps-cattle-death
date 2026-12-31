@@ -12,10 +12,11 @@ const request = {
 
 /**
  * @param {object} row - a summary list row
- * @returns {string[]} its key, value and Change link
+ * @returns {string[]} its key, value, Change link and that link's hidden text
  */
 function shown(row) {
-  return [row.key.text, row.value.text, row.actions.items[0].href]
+  const [{ href, visuallyHiddenText }] = row.actions.items
+  return [row.key.text, row.value.text, href, visuallyHiddenText]
 }
 
 describe('check animal details view model', () => {
@@ -36,10 +37,21 @@ describe('check animal details view model', () => {
       [
         'Animal registered on holding',
         'Yes',
-        `${ANIMAL_PATH}/is-registered?return=check#isRegistered`
+        `${ANIMAL_PATH}/is-registered?return=check#isRegistered`,
+        'whether the animal is registered on holding'
       ],
-      ['Animal ear tag number', 'UK 123456 401560', `${details}#earTagNumber`],
-      ['Date of death', '1 November 2026', `${details}#dateOfDeath`]
+      [
+        'Animal ear tag number',
+        'UK 123456 401560',
+        `${details}#earTagNumber`,
+        'animal ear tag number'
+      ],
+      [
+        'Date of death',
+        '1 November 2026',
+        `${details}#dateOfDeath`,
+        'date of death'
+      ]
     ])
     expect(model.backLinkHref).toBe(`${ANIMAL_PATH}/registered-animal-details`)
   })
@@ -64,13 +76,29 @@ describe('check animal details view model', () => {
       [
         'Animal registered on holding',
         'No',
-        `${ANIMAL_PATH}/is-registered?return=check#isRegistered`
+        `${ANIMAL_PATH}/is-registered?return=check#isRegistered`,
+        'whether the animal is registered on holding'
       ],
-      ['Animal ear tag number', 'UK 123456 401560', `${details}#earTagNumber`],
-      ['Date of birth', '1 October 2026', `${details}#dateOfBirth`],
-      ['Date of death', '1 November 2026', `${details}#dateOfDeath`],
-      ['Sex', 'Female', `${details}#sex`],
-      ['Breed', 'Aberdeen Angus (AA)', `${details}#breed`]
+      [
+        'Animal ear tag number',
+        'UK 123456 401560',
+        `${details}#earTagNumber`,
+        'animal ear tag number'
+      ],
+      [
+        'Date of birth',
+        '1 October 2026',
+        `${details}#dateOfBirth`,
+        'date of birth'
+      ],
+      [
+        'Date of death',
+        '1 November 2026',
+        `${details}#dateOfDeath`,
+        'date of death'
+      ],
+      ['Sex', 'Female', `${details}#sex`, 'sex'],
+      ['Breed', 'Aberdeen Angus (AA)', `${details}#breed`, 'breed']
     ])
     expect(model.backLinkHref).toBe(
       `${ANIMAL_PATH}/unregistered-animal-details`

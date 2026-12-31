@@ -16,7 +16,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorList.length %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: copy('cattle.death.heading.errorSummary'),
           errorList: errorList
         }) }}
       {% endif %}
@@ -32,11 +32,11 @@
           containerClasses: "app-autocomplete--width-20",
           value: values.earTagNumber,
           label: {
-            text: "Animal ear tag number",
+            text: copy('cattle.death.label.earTagNumber'),
             classes: "govuk-label--m"
           },
           hint: {
-            text: "Start typing all or part of the animal’s ear tag number, for example the last 3 digits or your herd mark"
+            text: copy('cattle.death.hint.earTagNumber')
           },
           errorMessage: fieldErrors.earTagNumber,
           items: earTagItems,
@@ -49,11 +49,11 @@
           name: "dateOfDeath",
           value: values.dateOfDeath,
           label: {
-            text: "Date of death",
+            text: copy('cattle.death.label.dateOfDeath'),
             classes: "govuk-label--m"
           },
           hint: {
-            text: "Select from the calendar or enter manually, for example 27/3/2026"
+            text: copy('cattle.death.hint.dateOfDeath')
           },
           errorMessage: fieldErrors.dateOfDeath,
           maxDate: maxDateOfDeath

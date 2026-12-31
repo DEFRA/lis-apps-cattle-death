@@ -1,10 +1,12 @@
+import { errorText } from '@defra/lis-infra-ui-services/copy'
 import { formatEarTag } from '@defra/lis-infra-ui-services/nunjucks/filters'
 
+import { copy } from '#server/copy/index.js'
 import { CHECK_PAGE } from '../check-return.js'
 import { animalPagePath, newAnimalPath, submissionPath } from '../paths.js'
-import { getMessage } from './messages.js'
+import { MAX_ANIMALS } from './limits.js'
 
-const PAGE_TITLE = 'Report cattle deaths'
+const PAGE_TITLE = copy('cattle.death.title.tagList')
 
 /**
  * @typedef {object} ListedAnimal
@@ -37,13 +39,21 @@ export function buildViewModel({
     isReady
   }))
   const firstNotReady = items.find((item) => !item.isReady)
+  const messages = errors.map((error) => ({
+    field: error.field,
+    text: errorText(copy, 'cattle.death.error', error, {
+      values: { max: MAX_ANIMALS }
+    })
+  }))
   // The incomplete error is about an animal, not a field on this page, so it
   // links to the row link of the first animal to complete.
-  const hrefOf = ({ field }) =>
+  const hrefOf = (field) =>
     field === 'animals' ? `#${firstNotReady.id}` : `#${field}`
 
   return {
-    pageTitle: errors.length ? `Error: ${PAGE_TITLE}` : PAGE_TITLE,
+    pageTitle: errors.length
+      ? copy('cattle.death.title.errorPrefix', { title: PAGE_TITLE })
+      : PAGE_TITLE,
     heading: PAGE_TITLE,
     // With no animals, back to where the first is added.
     backLinkHref:
@@ -51,12 +61,12 @@ export function buildViewModel({
     formAction: submissionPath(cph, submissionId),
     animals: items,
     values: { addAnother },
-    errorList: errors.map((error) => ({
-      text: getMessage(error),
-      href: hrefOf(error)
+    errorList: messages.map(({ field, text }) => ({
+      text,
+      href: hrefOf(field)
     })),
     fieldErrors: Object.fromEntries(
-      errors.map((error) => [error.field, { text: getMessage(error) }])
+      messages.map(({ field, text }) => [field, { text }])
     )
   }
 }

@@ -1,6 +1,7 @@
+import { copy } from '#server/copy/index.js'
 import { submissionPagePath, submissionPath } from '../paths.js'
 
-const PAGE_TITLE = 'Now send your cattle death report'
+const PAGE_TITLE = copy('cattle.death.title.submit')
 export const SUBMIT_PAGE = 'submit'
 
 /**

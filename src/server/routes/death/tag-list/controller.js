@@ -7,7 +7,7 @@ import { deathReport } from '#server/journeys/death/report.js'
 import { newAnimalPath, submissionPagePath } from '../paths.js'
 import { reportOf } from '../report-key.js'
 import { SUBMIT_PAGE } from '../submit/view-model.js'
-import { MAX_ANIMALS } from './messages.js'
+import { MAX_ANIMALS } from './limits.js'
 import { buildViewModel } from './view-model.js'
 
 /**

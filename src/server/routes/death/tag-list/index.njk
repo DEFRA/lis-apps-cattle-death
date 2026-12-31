@@ -18,7 +18,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% if errorList.length %}
         {{ govukErrorSummary({
-          titleText: "There is a problem",
+          titleText: copy('cattle.death.heading.errorSummary'),
           errorList: errorList
         }) }}
       {% endif %}
@@ -26,7 +26,7 @@
       <h1 class="govuk-heading-l">{{ heading }}</h1>
 
       <p class="govuk-body">
-        Select the animal ear tag number from the list to update the details. The status indicator shows which animals are ready to send.
+        {{ copy('cattle.death.body.tagList') }}
       </p>
 
       {% if animals.length %}
@@ -61,7 +61,7 @@
           }) }}
         {% endcall %}
       {% else %}
-        <p class="govuk-body">No deaths have been recorded.</p>
+        <p class="govuk-body">{{ copy('cattle.death.body.noAnimals') }}</p>
       {% endif %}
 
       {% call lisForm({ action: formAction }) %}
@@ -71,7 +71,7 @@
           name: "addAnother",
           fieldset: {
             legend: {
-              text: "Add more animals",
+              text: copy('cattle.death.label.addAnother'),
               classes: "govuk-fieldset__legend--m"
             }
           },

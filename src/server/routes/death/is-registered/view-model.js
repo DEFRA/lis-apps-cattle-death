@@ -1,3 +1,6 @@
+import { errorMessages } from '@defra/lis-infra-ui-services/copy'
+
+import { copy } from '#server/copy/index.js'
 import { backLinkPath, keepReturn } from '../check-return.js'
 import {
   animalPagePath,
@@ -5,11 +8,10 @@ import {
   newAnimalPath,
   submissionPath
 } from '../paths.js'
-import { getMessage } from './messages.js'
 
 /** @import { IsRegisteredAnswers } from '#server/journeys/death/is-registered.js' */
 
-const PAGE_TITLE = 'Is the animal registered on your holding?'
+const PAGE_TITLE = copy('cattle.death.title.isRegistered')
 export const IS_REGISTERED_PAGE = 'is-registered'
 
 /**
@@ -36,16 +38,16 @@ export function buildViewModel({
   isFirstAnimal = false
 }) {
   const { cph, submissionId, animalId } = request.params
-  const errorList = errors.map((error) => ({
-    text: getMessage(error),
-    href: `#${error.field}`
-  }))
-  const fieldErrors = Object.fromEntries(
-    errors.map((error) => [error.field, { text: getMessage(error) }])
+  const { errorList, fieldErrors } = errorMessages(
+    copy,
+    'cattle.death.error',
+    errors
   )
 
   return {
-    pageTitle: errors.length ? `Error: ${PAGE_TITLE}` : PAGE_TITLE,
+    pageTitle: errors.length
+      ? copy('cattle.death.title.errorPrefix', { title: PAGE_TITLE })
+      : PAGE_TITLE,
     heading: PAGE_TITLE,
     // The first animal is where the report starts, from the holding; any
     // other is reached from the list of animals.
